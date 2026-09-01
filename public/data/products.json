@@ -1,0 +1,202 @@
+[
+  {
+    "id": 1,
+    "titulo": "1984",
+    "autor": "George Orwell",
+    "preco": 39.90,
+    "categoria": "ficcao",
+    "categoriaNome": "Ficção",
+    "imagem": "img/1984.webp",
+    "sinopse": "Em uma sociedade futurista e totalitária, Winston Smith vive sob a vigilância constante do Grande Irmão."
+  },
+  {
+    "id": 2,
+    "titulo": "Dom Casmurro",
+    "autor": "Machado de Assis",
+    "preco": 44.90,
+    "categoria": "classicos",
+    "categoriaNome": "Clássicos",
+    "imagem": "img/dom-casmurro.webp",
+    "sinopse": "A clássica e ambígua história de Bentinho e sua desconfiança sobre a fidelidade de Capitu."
+  },
+  {
+    "id": 3,
+    "titulo": "Orgulho e Preconceito",
+    "autor": "Jane Austen",
+    "preco": 42.90,
+    "categoria": "romance",
+    "categoriaNome": "Romance",
+    "imagem": "img/orgulho-preconceito.webp",
+    "sinopse": "As complexas reviravoltas no relacionamento entre Elizabeth Bennet e o aristocrático Sr. Darcy."
+  },
+  {
+    "id": 4,
+    "titulo": "O Iluminado",
+    "autor": "Stephen King",
+    "preco": 49.90,
+    "categoria": "terror",
+    "categoriaNome": "Terror",
+    "imagem": "img/o-iluminado.webp",
+    "sinopse": "Um escritor aceita um emprego de vigia de inverno em um hotel isolado que começa a afetar sua sanidade."
+  },
+  {
+    "id": 5,
+    "titulo": "O Hobbit",
+    "autor": "J.R.R. Tolkien",
+    "preco": 49.90,
+    "categoria": "fantasia",
+    "categoriaNome": "Fantasia",
+    "imagem": "img/o-hobbit.webp",
+    "sinopse": "A jornada épica de Bilbo Bolseiro rumo à Montanha Solitária para recuperar o tesouro guardado por Smaug."
+  },
+  {
+    "id": 6,
+    "titulo": "Sapiens: Uma Breve História da Humanidade",
+    "autor": "Yuval Noah Harari",
+    "preco": 59.90,
+    "categoria": "nao-ficcao",
+    "categoriaNome": "Não-Ficção",
+    "imagem": "img/sapiens.webp",
+    "sinopse": "Uma análise instigante sobre como a espécie humana dominou o planeta e moldou as sociedades."
+  },
+  {
+    "id": 7,
+    "titulo": "Admirável Mundo Novo",
+    "autor": "Aldous Huxley",
+    "preco": 39.90,
+    "categoria": "ficcao",
+    "categoriaNome": "Ficção",
+    "imagem": "img/admiravel-mundo-novo.webp",
+    "sinopse": "Uma sociedade futurista controlada por engenharia genética, condicionamento e busca pelo prazer imediato."
+  },
+  {
+    "id": 8,
+    "titulo": "Crime e Castigo",
+    "autor": "Fiódor Dostoiévski",
+    "preco": 54.90,
+    "categoria": "classicos",
+    "categoriaNome": "Clássicos",
+    "imagem": "img/crime-castigo.webp",
+    "sinopse": "Os dilemas morais e psicológicos de um ex-estudante em São Petersburgo após cometer um crime."
+  },
+  {
+    "id": 9,
+    "titulo": "Jane Eyre",
+    "autor": "Charlotte Brontë",
+    "preco": 46.90,
+    "categoria": "romance",
+    "categoriaNome": "Romance",
+    "imagem": "img/jane-eyre.webp",
+    "sinopse": "A trajetória marcante de uma jovem órfã que se torna governanta e enfrenta segredos sombrios."
+  },
+  {
+    "id": 10,
+    "titulo": "It: A Coisa",
+    "autor": "Stephen King",
+    "preco": 69.90,
+    "categoria": "terror",
+    "categoriaNome": "Terror",
+    "imagem": "img/it-a-coisa.webp",
+    "sinopse": "Um grupo de amigos de infância enfrenta uma entidade maligna ancestral que assume a forma de um palhaço."
+  },
+  {
+    "id": 11,
+    "titulo": "O Senhor dos Anéis: A Sociedade do Anel",
+    "autor": "J.R.R. Tolkien",
+    "preco": 59.90,
+    "categoria": "fantasia",
+    "categoriaNome": "Fantasia",
+    "imagem": "img/sociedade-anel.webp",
+    "sinopse": "O início da jornada para destruir o Um Anel e salvar a Terra-média das forças de Sauron."
+  },
+  {
+    "id": 12,
+    "titulo": "Educada",
+    "autor": "Tara Westover",
+    "preco": 49.90,
+    "categoria": "nao-ficcao",
+    "categoriaNome": "Não-Ficção",
+    "imagem": "img/educada.webp",
+    "sinopse": "As memórias de uma jovem criada por sobrevivencialistas isolados que só pisa em uma sala de aula aos 17 anos."
+  },
+  {
+    "id": 13,
+    "titulo": "Fahrenheit 451",
+    "autor": "Ray Bradbury",
+    "preco": 37.90,
+    "categoria": "ficcao",
+    "categoriaNome": "Ficção",
+    "imagem": "img/fahrenheit-451.webp",
+    "sinopse": "Em um futuro onde livros são proibidos, bombeiros são encarregados de queimar qualquer exemplar encontrado."
+  },
+  {
+    "id": 14,
+    "titulo": "A Metamorfose",
+    "autor": "Franz Kafka",
+    "preco": 29.90,
+    "categoria": "classicos",
+    "categoriaNome": "Clássicos",
+    "imagem": "img/metamorfose.webp",
+    "sinopse": "Gregor Samsa acorda transformado em um inseto monstruoso e lida com a rejeição de sua família."
+  },
+  {
+    "id": 15,
+    "titulo": "O Morro dos Ventos Uivantes",
+    "autor": "Emily Brontë",
+    "preco": 41.90,
+    "categoria": "romance",
+    "categoriaNome": "Romance",
+    "imagem": "img/morro-dos-ventos.webp",
+    "sinopse": "Uma intensa e sombria história de paixão e vingança nos pampas ingleses."
+  },
+  {
+    "id": 16,
+    "titulo": "Drácula",
+    "autor": "Bram Stoker",
+    "preco": 44.90,
+    "categoria": "terror",
+    "categoriaNome": "Terror",
+    "imagem": "img/dracula.webp",
+    "sinopse": "O clássico epistolar que deu origem ao mito moderno do vampiro na Transilvânia e Londres."
+  },
+  {
+    "id": 17,
+    "titulo": "Harry Potter e a Pedra Filosofal",
+    "autor": "J.K. Rowling",
+    "preco": 49.90,
+    "categoria": "fantasia",
+    "categoriaNome": "Fantasia",
+    "imagem": "img/harry-potter.webp",
+    "sinopse": "Um garoto órfão descobre que é bruxo e é convidado a estudar na Escola de Magia e Bruxaria de Hogwarts."
+  },
+  {
+    "id": 18,
+    "titulo": "Breves Respostas para Grandes Questões",
+    "autor": "Stephen Hawking",
+    "preco": 45.00,
+    "categoria": "nao-ficcao",
+    "categoriaNome": "Não-Ficção",
+    "imagem": "img/stephen-hawking.webp",
+    "sinopse": "As últimas reflexões do renomado físico sobre os grandes mistérios do universo."
+  },
+  {
+    "id": 19,
+    "titulo": "A Revolução dos Bichos",
+    "autor": "George Orwell",
+    "preco": 34.90,
+    "categoria": "ficcao",
+    "categoriaNome": "Ficção",
+    "imagem": "img/revolucao-bichos.webp",
+    "sinopse": "Uma fábula satírica sobre os rumos de uma revolução animal em uma granja."
+  },
+  {
+    "id": 20,
+    "titulo": "O Pequeno Príncipe",
+    "autor": "Antoine de Saint-Exupéry",
+    "preco": 29.90,
+    "categoria": "classicos",
+    "categoriaNome": "Clássicos",
+    "imagem": "img/pequeno-principe.webp",
+    "sinopse": "As profundas reflexões poéticas de um jovem príncipe que viaja por diferentes planetas."
+  }
+]

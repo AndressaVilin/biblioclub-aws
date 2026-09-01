@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiblioClub | Checkout</title>
+  <meta name="description" content="Finalize seu pedido de livros com segurança na BiblioClub via Pix ou Cartão de Crédito.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" defer></script>
+
+  <script type="module" src="js/theme.js"></script>
+
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            earth: {
+              bg: '#fdfbf7',
+              card: '#f4efe6',
+              brown: '#4a3b32',
+              green: '#556b2f',
+              rose: '#d98880',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#fdfbf7] dark:bg-stone-900 text-[#4a3b32] dark:text-[#f5f5f4] min-h-screen flex flex-col font-sans antialiased selection:bg-[#d98880] selection:text-white transition-colors duration-300">
+
+  <header class="border-b border-[#4a3b32]/20 dark:border-white/10 bg-[#fdfbf7]/95 dark:bg-stone-900/95 backdrop-blur-md sticky top-0 z-40 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      
+      <div class="flex items-center gap-8">
+        <a href="index.html" class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 text-[#4a3b32] dark:text-[#f5f5f4] hover:opacity-80 transition shrink-0" aria-label="BiblioClub - Página Inicial">
+          <iconify-icon icon="lucide:book-open" class="text-[#556b2f] dark:text-[#8a9a5b] text-xl sm:text-2xl" aria-hidden="true"></iconify-icon>
+          <span><span class="text-[#556b2f] dark:text-[#8a9a5b]">Biblio</span>Club</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium" aria-label="Navegação Principal">
+          <a href="index.html" class="hover:text-[#556b2f] dark:hover:text-[#8a9a5b] dark:text-[#f5f5f4] transition-colors duration-200">Loja</a>
+          <a href="como-fiz.html" class="hover:text-[#556b2f] dark:hover:text-[#8a9a5b] dark:text-[#f5f5f4] transition-colors duration-200">Como Fiz</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="btn-theme" aria-label="Alternar entre modo claro e escuro" class="btn-theme-toggle p-2.5 rounded-lg border border-[#4a3b32]/20 dark:border-white/20 hover:bg-[#556b2f]/10 text-[#4a3b32] dark:text-[#f5f5f4] transition-all duration-200 flex items-center justify-center cursor-pointer">
+          <iconify-icon icon="lucide:moon" class="icon-theme text-lg" aria-hidden="true"></iconify-icon>
+        </button>
+
+        <a href="carrinho.html" class="px-3 py-2 rounded-lg border border-[#4a3b32]/20 dark:border-white/20 hover:bg-[#556b2f]/10 text-[#556b2f] dark:text-[#8a9a5b] flex items-center gap-1.5 transition text-xs sm:text-sm font-medium">
+          <iconify-icon icon="lucide:arrow-left" class="text-base" aria-hidden="true"></iconify-icon>
+          <span class="hidden sm:inline">Voltar ao Carrinho</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-grow w-full">
+
+    <div class="mb-8">
+      <h1 class="text-2xl sm:text-4xl font-black text-[#4a3b32] dark:text-[#f5f5f4] tracking-tight flex items-center gap-2">
+        Finalizar <span class="text-[#d98880]">Pedido</span>
+      </h1>
+      <p class="text-xs font-mono text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 mt-1">Informe seus dados pessoais e forma de pagamento para concluir.</p>
+    </div>
+
+    <form id="form-checkout" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <div class="lg:col-span-7 flex flex-col gap-6">
+
+        <section class="bg-[#f4efe6] dark:bg-stone-800 rounded-2xl p-6 border border-[#4a3b32]/15 dark:border-white/10 shadow-sm">
+          <div class="flex items-center gap-3 mb-5 pb-3 border-b border-[#4a3b32]/10 dark:border-white/10">
+            <span class="w-7 h-7 rounded-full bg-[#556b2f] text-white flex items-center justify-center font-bold text-xs" aria-hidden="true">1</span>
+            <h2 class="font-bold text-base text-[#4a3b32] dark:text-[#f5f5f4]">Dados Pessoais</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="nome-cliente" class="block text-[11px] font-mono uppercase tracking-wider text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 mb-1 font-semibold">Nome Completo</label>
+              <input type="text" id="nome-cliente" required placeholder="Ex: Maria Oliveira" class="w-full bg-white dark:bg-stone-900 border border-[#4a3b32]/20 dark:border-white/20 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none focus:border-[#556b2f]">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="email-cliente" class="block text-[11px] font-mono uppercase tracking-wider text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 mb-1 font-semibold">E-mail</label>
+              <input type="email" id="email-cliente" required placeholder="Ex: maria@email.com" class="w-full bg-white dark:bg-stone-900 border border-[#4a3b32]/20 dark:border-white/20 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none focus:border-[#556b2f]">
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-[#f4efe6] dark:bg-stone-800 rounded-2xl p-6 border border-[#4a3b32]/15 dark:border-white/10 shadow-sm">
+          <div class="flex items-center gap-3 mb-5 pb-3 border-b border-[#4a3b32]/10 dark:border-white/10">
+            <span class="w-7 h-7 rounded-full bg-[#556b2f] text-white flex items-center justify-center font-bold text-xs" aria-hidden="true">2</span>
+            <h2 class="font-bold text-base text-[#4a3b32] dark:text-[#f5f5f4]">Forma de Pagamento</h2>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <label class="flex items-center justify-between p-4 rounded-xl border border-[#556b2f] bg-white/60 dark:bg-stone-900/60 cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="pagamento" value="pix" checked class="accent-[#556b2f]" aria-label="Pagamento via Pix">
+                <span class="text-xs sm:text-sm font-bold text-[#4a3b32] dark:text-[#f5f5f4]">PIX <span class="text-[10px] text-[#556b2f] dark:text-[#8a9a5b] font-normal">(Aprovação imediata)</span></span>
+              </div>
+              <iconify-icon icon="lucide:qr-code" class="text-lg text-[#556b2f] dark:text-[#8a9a5b]" aria-hidden="true"></iconify-icon>
+            </label>
+
+            <label class="flex items-center justify-between p-4 rounded-xl border border-[#4a3b32]/20 dark:border-white/20 bg-white/40 dark:bg-stone-900/40 cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="pagamento" value="cartao" class="accent-[#556b2f]" aria-label="Pagamento via Cartão de Crédito">
+                <span class="text-xs sm:text-sm font-medium text-[#4a3b32] dark:text-[#f5f5f4]">Cartão de Crédito <span class="text-[10px] text-[#4a3b32]/80 dark:text-white/80">(Até 6x sem juros)</span></span>
+              </div>
+              <iconify-icon icon="lucide:credit-card" class="text-lg text-[#4a3b32]/80 dark:text-white/80" aria-hidden="true"></iconify-icon>
+            </label>
+          </div>
+
+          <div id="container-pix" class="mt-5 pt-5 border-t border-[#4a3b32]/10 dark:border-white/10 flex flex-col items-center justify-center text-center">
+            <p class="text-xs font-mono text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 mb-3 font-medium">Escaneie o QR Code abaixo com o aplicativo do seu banco para pagar:</p>
+            <div class="bg-white p-4 rounded-2xl shadow-md border border-[#4a3b32]/10 inline-block">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=BiblioClubPedidoPix" alt="QR Code PIX para pagamento do pedido" class="w-36 h-36 mx-auto rounded-lg" width="150" height="150">
+            </div>
+            <p class="text-[11px] font-mono text-[#556b2f] dark:text-[#8a9a5b] mt-2 font-semibold">Chave PIX: pagamento@biblioclub.com</p>
+          </div>
+
+          <div id="container-cartao" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5 pt-5 border-t border-[#4a3b32]/10 dark:border-white/10 hidden">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 mb-1 font-semibold">Número do Cartão</label>
+              <input type="text" placeholder="0000 0000 0000 0000" class="w-full bg-white dark:bg-stone-900 border border-[#4a3b32]/20 dark:border-white/20 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none focus:border-[#556b2f]">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 mb-1 font-semibold">Nome no Cartão</label>
+              <input type="text" placeholder="Como aparece no cartão" class="w-full bg-white dark:bg-stone-900 border border-[#4a3b32]/20 dark:border-white/20 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none focus:border-[#556b2f]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 mb-1 font-semibold">Vencimento</label>
+              <input type="text" placeholder="MM/AA" class="w-full bg-white dark:bg-stone-900 border border-[#4a3b32]/20 dark:border-white/20 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none focus:border-[#556b2f]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 mb-1 font-semibold">CVV</label>
+              <input type="text" placeholder="123" class="w-full bg-white dark:bg-stone-900 border border-[#4a3b32]/20 dark:border-white/20 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none focus:border-[#556b2f]">
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="bg-[#f4efe6] dark:bg-stone-800 rounded-2xl p-6 border border-[#4a3b32]/15 dark:border-white/10 sticky top-24 shadow-lg">
+          <div class="flex items-center gap-3 mb-4 pb-3 border-b border-[#4a3b32]/10 dark:border-white/10">
+            <span class="w-7 h-7 rounded-full bg-[#556b2f] text-white flex items-center justify-center font-bold text-xs" aria-hidden="true">3</span>
+            <h2 class="font-bold text-base text-[#4a3b32] dark:text-[#f5f5f4]">Resumo da Compra</h2>
+          </div>
+
+          <div id="resumo-itens-checkout" class="flex flex-col gap-3 max-h-60 overflow-y-auto mb-4 pr-1" aria-label="Lista de produtos do pedido">
+          </div>
+
+          <div class="border-t border-[#4a3b32]/10 dark:border-white/10 pt-4 flex flex-col gap-2 mb-6">
+            <div class="flex items-center justify-between text-xs sm:text-sm text-[#4a3b32]/90 dark:text-[#f5f5f4]/90 font-medium">
+              <span>Subtotal</span>
+              <span id="checkout-subtotal" class="font-bold font-mono">R$ 0,00</span>
+            </div>
+            <div class="flex items-center justify-between text-xs sm:text-sm text-[#4a3b32]/90 dark:text-[#f5f5f4]/90 font-medium">
+              <span>Taxa / Envio</span>
+              <span id="checkout-frete" class="font-bold text-[#556b2f] dark:text-[#8a9a5b]">R$ 15,00</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-[#4a3b32]/10 dark:border-white/10">
+              <span class="text-xs uppercase font-semibold text-[#4a3b32]/80 dark:text-[#f5f5f4]/80">Total a Pagar</span>
+              <span id="checkout-total" class="font-black text-xl text-[#556b2f] dark:text-[#8a9a5b] font-mono">R$ 0,00</span>
+            </div>
+          </div>
+
+          <button type="submit" aria-label="Confirmar e concluir o pedido" class="w-full bg-[#556b2f] hover:bg-[#4a3b32] text-white text-sm font-bold py-3.5 px-4 rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
+            <iconify-icon icon="lucide:check-circle" class="text-base" aria-hidden="true"></iconify-icon>
+            <span>Confirmar e Concluir Pedido</span>
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </main>
+
+  <footer class="border-t border-[#4a3b32]/20 dark:border-white/10 py-6 text-center text-xs text-[#4a3b32]/80 dark:text-[#f5f5f4]/80">
+    <p>© 2026 BiblioClub — Desafio Minha Loja no Ar (AWS / IA)</p>
+  </footer>
+
+  <script type="module" src="js/page-checkout.js"></script>
+</body>
+</html>
