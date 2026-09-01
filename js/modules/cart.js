@@ -71,7 +71,6 @@ export function updateCartBadge() {
   const badges = document.querySelectorAll('.qtd-carrinho-val, #cart-badge');
   badges.forEach(badge => {
     badge.textContent = totalItens;
-    // Garante que leitores de tela anunciem quando a quantidade de itens no carrinho mudar
     badge.setAttribute('aria-live', 'polite');
     badge.setAttribute('aria-label', `${totalItens} itens no carrinho de compras`);
   });
