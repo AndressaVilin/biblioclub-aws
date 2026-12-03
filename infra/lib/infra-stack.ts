@@ -95,13 +95,37 @@ export class InfraStack extends cdk.Stack {
       'dynamodb:UpdateItem',
       'dynamodb:TransactWriteItems'
     );
-    
+
     ordersTable.grant(
       createOrderFunction,
       'dynamodb:TransactWriteItems',
       'dynamodb:PutItem'
     );
 
+    // Lambda para consultar um pedido
+    const getOrderFunction = new lambda.Function(
+      this,
+      'GetOrderFunction',
+      {
+        functionName: 'BiblioclubGetOrder',
+        runtime: lambda.Runtime.NODEJS_22_X,
+        handler: 'index.handler',
+        code: lambda.Code.fromAsset(
+          path.join(__dirname, '../../backend/functions/get-order')
+        ),
+        environment: {
+          ORDERS_TABLE: ordersTable.tableName,
+        },
+        timeout: cdk.Duration.seconds(10),
+        memorySize: 128,
+      }
+    );
+
+    // Permite consultar somente um pedido pelo seu ID
+ordersTable.grant(
+  getOrderFunction,
+  'dynamodb:GetItem'
+);
     // API Gateway
     const productsApi = new apigateway.RestApi(
       this,
@@ -129,16 +153,29 @@ export class InfraStack extends cdk.Stack {
       productsIntegration
     );
 
+    // Recurso /orders
+    const ordersResource = productsApi.root.addResource('orders');
+
     // Integração POST /orders
     const ordersIntegration = new apigateway.LambdaIntegration(
       createOrderFunction
     );
 
-    const ordersResource = productsApi.root.addResource('orders');
-
     ordersResource.addMethod(
       'POST',
       ordersIntegration
+    );
+
+    // Integração GET /orders/{orderId}
+    const orderByIdResource = ordersResource.addResource('{orderId}');
+
+    const getOrderIntegration = new apigateway.LambdaIntegration(
+      getOrderFunction
+    );
+
+    orderByIdResource.addMethod(
+      'GET',
+      getOrderIntegration
     );
 
     // CloudFront
