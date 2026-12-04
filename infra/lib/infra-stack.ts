@@ -218,6 +218,24 @@ export class InfraStack extends cdk.Stack {
     // Permite consultar somente um pedido pelo seu ID
     ordersTable.grant(getOrderFunction, "dynamodb:GetItem");
 
+    // Lambda para listar todos os pedidos
+    const getOrdersFunction = new lambda.Function(this, "GetOrdersFunction", {
+      functionName: "BiblioclubGetOrders",
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: "index.handler",
+      code: lambda.Code.fromAsset(
+        path.join(__dirname, "../../backend/functions/get-orders")
+      ),
+      environment: {
+        ORDERS_TABLE: ordersTable.tableName,
+      },
+      timeout: cdk.Duration.seconds(15),
+      memorySize: 128,
+    });
+
+    // Permite listar os pedidos no DynamoDB
+    ordersTable.grant(getOrdersFunction, "dynamodb:Scan");
+
     // Lambda para consultar os dados de acompanhamento do pedido
     const getOrderTrackingFunction = new lambda.Function(
       this,
@@ -240,13 +258,39 @@ export class InfraStack extends cdk.Stack {
     // Permite consultar somente um pedido pelo seu ID
     ordersTable.grant(getOrderTrackingFunction, "dynamodb:GetItem");
 
+    // Lambda para atualizar o status de preparação do pedido
+    const updateOrderStatusFunction = new lambda.Function(
+      this,
+      "UpdateOrderStatusFunction",
+      {
+        functionName: "BiblioclubUpdateOrderStatus",
+        runtime: lambda.Runtime.NODEJS_22_X,
+        handler: "index.handler",
+        code: lambda.Code.fromAsset(
+          path.join(__dirname, "../../backend/functions/update-order-status")
+        ),
+        environment: {
+          ORDERS_TABLE: ordersTable.tableName,
+        },
+        timeout: cdk.Duration.seconds(10),
+        memorySize: 128,
+      }
+    );
+
+    // Permite consultar e atualizar os pedidos no DynamoDB
+    ordersTable.grant(
+      updateOrderStatusFunction,
+      "dynamodb:GetItem",
+      "dynamodb:UpdateItem"
+    );
+
     // API Gateway
     const productsApi = new apigateway.RestApi(this, "BiblioclubProductsApi", {
       restApiName: "Biblioclub API",
       description: "API para catálogo e pedidos do Biblioclub",
       defaultCorsPreflightOptions: {
         allowOrigins: apigateway.Cors.ALL_ORIGINS,
-        allowMethods: ["GET", "POST", "OPTIONS"],
+        allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
         allowHeaders: ["Content-Type"],
       },
     });
@@ -262,6 +306,13 @@ export class InfraStack extends cdk.Stack {
 
     // Recurso /orders
     const ordersResource = productsApi.root.addResource("orders");
+
+    // Integração GET /orders
+    const getOrdersIntegration = new apigateway.LambdaIntegration(
+      getOrdersFunction
+    );
+
+    ordersResource.addMethod("GET", getOrdersIntegration);
 
     // Integração POST /orders
     const ordersIntegration = new apigateway.LambdaIntegration(
@@ -288,6 +339,16 @@ export class InfraStack extends cdk.Stack {
     const orderTrackingResource = orderByIdResource.addResource("tracking");
 
     orderTrackingResource.addMethod("GET", getOrderTrackingIntegration);
+
+    // Integração PATCH /orders/{orderId}/status
+    const updateOrderStatusIntegration = new apigateway.LambdaIntegration(
+      updateOrderStatusFunction
+    );
+
+    // Recurso /orders/{orderId}/status
+    const orderStatusResource = orderByIdResource.addResource("status");
+
+    orderStatusResource.addMethod("PATCH", updateOrderStatusIntegration);
 
     // CloudFront
     const distribution = new cloudfront.Distribution(
