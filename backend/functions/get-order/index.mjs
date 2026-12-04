@@ -73,12 +73,10 @@ export async function handler(event) {
       orderId: pedido.orderId,
       dataCriacao: pedido.dataCriacao,
       status: pedido.status,
-
+      preparacaoStatus: pedido.preparacaoStatus,
       cliente: pedido.cliente,
       formaPagamento: pedido.formaPagamento,
-
       itens: pedido.itens,
-
       resumo: {
         subtotal: pedido.subtotalCentavos / 100,
         frete: pedido.freteCentavos / 100,

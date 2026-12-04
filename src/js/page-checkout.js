@@ -314,6 +314,34 @@ document.addEventListener("DOMContentLoaded", () => {
       // Guarda o identificador para a página de sucesso.
       sessionStorage.setItem("ultimoPedidoId", orderId);
 
+      // Guarda o identificador no histórico de pedidos.
+try {
+  const chaveHistorico = "biblioclub_pedidos";
+
+  // Recupera os pedidos já registrados.
+  const pedidosSalvos = JSON.parse(
+    localStorage.getItem(chaveHistorico) || "[]"
+  );
+
+  // Evita registrar o mesmo pedido duas vezes.
+  if (!pedidosSalvos.includes(orderId)) {
+    pedidosSalvos.push(orderId);
+  }
+
+  // Atualiza o histórico no navegador.
+  localStorage.setItem(
+    chaveHistorico,
+    JSON.stringify(pedidosSalvos)
+  );
+
+  console.log("Histórico de pedidos atualizado:", pedidosSalvos);
+
+} catch (erro) {
+  // O pedido já foi criado na AWS.
+  // Uma falha no histórico local não deve impedir a confirmação.
+  console.error("Não foi possível salvar o histórico local:", erro);
+}
+
       console.log(
         "ID salvo na sessão:",
         sessionStorage.getItem("ultimoPedidoId")

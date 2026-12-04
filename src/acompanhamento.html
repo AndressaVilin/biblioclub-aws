@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>BiblioClub | Acompanhar Pedido</title>
+  <meta name="description" content="Acompanhe o andamento do seu pedido na BiblioClub.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" defer></script>
+
+  <script type="module" src="js/theme.js"></script>
+
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            earth: {
+              bg: '#fdfbf7',
+              card: '#f4efe6',
+              brown: '#4a3b32',
+              green: '#556b2f',
+              rose: '#d98880',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-[#fdfbf7] dark:bg-stone-900 text-[#4a3b32] dark:text-[#f5f5f4] min-h-screen flex flex-col font-sans antialiased selection:bg-[#d98880] selection:text-white transition-colors duration-300">
+
+  <!-- CABEÇALHO -->
+  <header class="border-b border-[#4a3b32]/20 dark:border-white/10 bg-[#fdfbf7]/95 dark:bg-stone-900/95 backdrop-blur-md sticky top-0 z-40 transition-all duration-300">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+
+      <div class="flex items-center gap-8">
+
+        <a href="index.html"
+          class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 text-[#4a3b32] dark:text-[#f5f5f4] hover:opacity-80 transition shrink-0"
+          aria-label="BiblioClub - Página Inicial">
+
+          <iconify-icon icon="lucide:book-open"
+            class="text-[#556b2f] dark:text-[#8a9a5b] text-xl sm:text-2xl"
+            aria-hidden="true">
+          </iconify-icon>
+
+          <span>
+            <span class="text-[#556b2f] dark:text-[#8a9a5b]">Biblio</span>Club
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium" aria-label="Navegação Principal">
+
+          <a href="index.html"
+            class="hover:text-[#556b2f] dark:hover:text-[#8a9a5b] dark:text-[#f5f5f4] transition-colors duration-200">
+            Loja
+          </a>
+
+          <a href="como-fiz.html"
+            class="hover:text-[#556b2f] dark:hover:text-[#8a9a5b] dark:text-[#f5f5f4] transition-colors duration-200">
+            Como Fiz
+          </a>
+
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+
+        <button id="btn-theme"
+          aria-label="Alternar entre modo claro e escuro"
+          class="btn-theme-toggle p-2.5 rounded-lg border border-[#4a3b32]/20 dark:border-white/20 hover:bg-[#556b2f]/10 text-[#4a3b32] dark:text-[#f5f5f4] transition-all duration-200 flex items-center justify-center cursor-pointer">
+
+          <iconify-icon icon="lucide:moon" class="icon-theme text-lg" aria-hidden="true"></iconify-icon>
+        </button>
+
+        <a href="index.html"
+          class="px-3 py-2 rounded-lg border border-[#4a3b32]/20 dark:border-white/20 hover:bg-[#556b2f]/10 text-[#556b2f] dark:text-[#8a9a5b] flex items-center gap-1.5 transition text-xs sm:text-sm font-medium">
+
+          <iconify-icon icon="lucide:arrow-left" class="text-base" aria-hidden="true"></iconify-icon>
+
+          <span class="hidden sm:inline">Voltar para a Loja</span>
+        </a>
+
+      </div>
+    </div>
+  </header>
+
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-12 flex-grow w-full flex flex-col items-center justify-center">
+
+    <div class="w-full bg-[#f4efe6] dark:bg-stone-800 rounded-3xl p-6 sm:p-10 border border-[#4a3b32]/15 dark:border-white/10 shadow-lg">
+
+      <!-- TÍTULO -->
+      <div class="text-center mb-8">
+
+        <div class="w-16 h-16 bg-[#556b2f]/15 text-[#556b2f] dark:text-[#8a9a5b] rounded-full flex items-center justify-center mx-auto mb-4"
+          aria-hidden="true">
+
+          <iconify-icon icon="lucide:package-search" class="text-4xl"></iconify-icon>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-black text-[#4a3b32] dark:text-[#f5f5f4] mb-2">
+          Acompanhar pedido
+        </h1>
+
+        <p class="text-xs sm:text-sm text-[#4a3b32]/80 dark:text-[#f5f5f4]/80 max-w-md mx-auto font-medium">
+          Consulte o andamento da preparação e os detalhes da sua compra.
+        </p>
+
+      </div>
+
+
+      <!-- IDENTIFICAÇÃO E STATUS -->
+      <div class="text-left mb-5">
+
+        <div class="bg-white/70 dark:bg-stone-900/60 rounded-2xl p-4 border border-[#4a3b32]/10 dark:border-white/10">
+
+          <div class="mb-4">
+
+            <p class="text-[10px] uppercase tracking-wider text-[#4a3b32]/60 dark:text-white/50 font-bold">
+              Número do pedido
+            </p>
+
+            <p id="pedido-id" class="font-bold text-lg break-all">
+              Carregando...
+            </p>
+
+          </div>
+
+          <p id="pedido-data" class="text-xs text-[#4a3b32]/60 dark:text-white/50 mb-4">
+            Carregando data...
+          </p>
+
+          <div class="border-t border-[#4a3b32]/10 dark:border-white/10 pt-4 space-y-4">
+
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-[#4a3b32]/60 dark:text-white/50 font-bold mb-1">
+                Status do pedido
+              </p>
+
+              <span id="pedido-status"
+                class="inline-flex text-xs font-bold px-3 py-1.5 rounded-full bg-[#d98880]/20 text-[#4a3b32] dark:text-[#f5f5f4]">
+                Carregando...
+              </span>
+            </div>
+
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-[#4a3b32]/60 dark:text-white/50 font-bold mb-1">
+                Preparação
+              </p>
+
+              <p id="pedido-preparacao" class="text-sm font-bold">
+                Carregando...
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- LIVROS DO PEDIDO -->
+      <div class="text-left mb-5">
+
+        <h2 class="font-bold text-sm mb-3">
+          Livros do pedido
+        </h2>
+
+        <div id="pedido-itens" class="space-y-3">
+
+          <p class="text-xs text-[#4a3b32]/60 dark:text-white/50">
+            Carregando itens...
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- RESUMO DOS VALORES -->
+      <div class="text-left mb-8">
+
+        <div class="bg-white/70 dark:bg-stone-900/60 rounded-2xl p-4 border border-[#4a3b32]/10 dark:border-white/10">
+
+          <div class="flex items-center gap-2 mb-4">
+
+            <iconify-icon icon="lucide:receipt"
+              class="text-lg text-[#556b2f] dark:text-[#8a9a5b]"
+              aria-hidden="true">
+            </iconify-icon>
+
+            <h2 class="font-bold text-sm">
+              Resumo do pedido
+            </h2>
+
+          </div>
+
+          <div class="space-y-3 text-sm">
+
+            <div class="flex justify-between gap-3">
+
+              <span class="text-[#4a3b32]/60 dark:text-white/50">
+                Subtotal
+              </span>
+
+              <span id="pedido-subtotal">-</span>
+
+            </div>
+
+            <div class="flex justify-between gap-3">
+
+              <span class="text-[#4a3b32]/60 dark:text-white/50">
+                Frete
+              </span>
+
+              <span id="pedido-frete">-</span>
+
+            </div>
+
+            <div class="flex justify-between items-center border-t border-[#4a3b32]/10 dark:border-white/10 pt-4 mt-3">
+
+              <strong class="text-base">
+                Total
+              </strong>
+
+              <strong id="pedido-total"
+                class="text-xl text-[#556b2f] dark:text-[#8a9a5b]">
+              </strong>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+
+      <!-- AÇÕES -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+
+        <button id="btn-atualizar"
+          type="button"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#556b2f] hover:bg-[#4a3b32] text-white text-sm font-bold py-3.5 px-8 rounded-xl transition shadow-md">
+
+          <iconify-icon icon="lucide:refresh-cw" class="text-base" aria-hidden="true"></iconify-icon>
+
+          <span>Atualizar acompanhamento</span>
+        </button>
+
+        <a href="index.html"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#4a3b32]/20 dark:border-white/20 hover:bg-[#556b2f]/10 text-[#556b2f] dark:text-[#8a9a5b] text-sm font-bold py-3.5 px-8 rounded-xl transition">
+
+          <iconify-icon icon="lucide:arrow-left" class="text-base" aria-hidden="true"></iconify-icon>
+
+          <span>Voltar para a Loja</span>
+        </a>
+
+      </div>
+
+      <p id="mensagem-atualizacao"
+        class="text-xs text-center text-[#4a3b32]/60 dark:text-white/50 mt-4">
+      </p>
+
+    </div>
+  </main>
+
+
+  <!-- RODAPÉ -->
+  <footer class="border-t border-[#4a3b32]/20 dark:border-white/10 py-6 text-center text-xs text-[#4a3b32]/80 dark:text-[#f5f5f4]/80">
+
+    <p>
+      © 2026 BiblioClub — Desafio Minha Loja no Ar (AWS / IA)
+    </p>
+
+  </footer>
+
+
+  <!-- SCRIPT DA PÁGINA -->
+  <script type="module" src="js/page-acompanhamento.js"></script>
+
+</body>
+</html>
