@@ -1,4 +1,3 @@
-
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 
 import {
@@ -44,7 +43,8 @@ export const handler = async (event) => {
       new UpdateCommand({
         TableName: ORDERS_TABLE,
         Key: { orderId },
-        UpdateExpression: "SET preparacaoStatus = if_not_exists(preparacaoStatus, :status)",
+        UpdateExpression:
+          "SET preparacaoStatus = if_not_exists(preparacaoStatus, :status)",
         ExpressionAttributeValues: {
           ":status": "AGUARDANDO_SEPARACAO",
         },

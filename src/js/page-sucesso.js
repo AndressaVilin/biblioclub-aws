@@ -1,8 +1,21 @@
 
+import { updateCartBadge } from './modules/cart.js';
+
 const API_URL = "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const orderId = sessionStorage.getItem("ultimoPedidoId");
+  updateCartBadge();
+
+  const parametros = new URLSearchParams(window.location.search);
+  const orderId = parametros.get("orderId");
+  const botaoAcompanhar = document.getElementById(
+    "btn-acompanhar-pedido"
+  );
+  
+  if (botaoAcompanhar) {
+    botaoAcompanhar.href =
+      `acompanhamento.html?orderId=${encodeURIComponent(orderId)}`;
+  }
 
   if (!orderId) {
     window.location.href = "index.html";
@@ -29,6 +42,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (container) {
       container.textContent = mensagem;
+      container.className =
+        "text-xs text-[#4a3b32]/70 dark:text-[#f5f5f4]/70";
     }
   }
 
@@ -77,7 +92,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         endereco.rua,
         endereco.numero,
         endereco.complemento
-      ].filter(Boolean).join(", ")
+      ].filter(Boolean).join(", ") || "Endereço não informado"
     );
 
     preencher(
@@ -113,7 +128,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (containerItens) {
       containerItens.innerHTML = "";
 
-      (pedido.itens || []).forEach((item) => {
+      const itens = pedido.itens || [];
+
+      if (itens.length === 0) {
+        const mensagem = document.createElement("p");
+
+        mensagem.className =
+          "text-xs text-[#4a3b32]/60 dark:text-white/50";
+
+        mensagem.textContent = "Nenhum item encontrado neste pedido.";
+
+        containerItens.appendChild(mensagem);
+      }
+
+      itens.forEach((item) => {
         const quantidade = Number(item.quantidade || 0);
         const totalItem = Number(item.totalItemCentavos || 0) / 100;
 

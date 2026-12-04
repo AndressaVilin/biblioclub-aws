@@ -257,7 +257,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // 6. FINALIZAÇÃO E INTEGRAÇÃO COM A AWS
   // ==========================================
-
+  // 
   formCheckout.addEventListener("submit", async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -287,9 +287,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      // Remove apenas o identificador de uma tentativa anterior.
-      sessionStorage.removeItem("ultimoPedidoId");
-
       const dadosCliente = obterDadosCliente();
 
       const resultado = await criarPedido(
@@ -311,46 +308,41 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
 
-      // Guarda o identificador para a página de sucesso.
-      sessionStorage.setItem("ultimoPedidoId", orderId);
+      // Salva o identificador no histórico local.
+      try {
+        const chaveHistorico = "biblioclub_pedidos";
 
-      // Guarda o identificador no histórico de pedidos.
-try {
-  const chaveHistorico = "biblioclub_pedidos";
+        const pedidosSalvos = JSON.parse(
+          localStorage.getItem(chaveHistorico) || "[]"
+        );
 
-  // Recupera os pedidos já registrados.
-  const pedidosSalvos = JSON.parse(
-    localStorage.getItem(chaveHistorico) || "[]"
-  );
+        if (!pedidosSalvos.includes(orderId)) {
+          pedidosSalvos.push(orderId);
+        }
 
-  // Evita registrar o mesmo pedido duas vezes.
-  if (!pedidosSalvos.includes(orderId)) {
-    pedidosSalvos.push(orderId);
-  }
+        localStorage.setItem(
+          chaveHistorico,
+          JSON.stringify(pedidosSalvos)
+        );
 
-  // Atualiza o histórico no navegador.
-  localStorage.setItem(
-    chaveHistorico,
-    JSON.stringify(pedidosSalvos)
-  );
+        console.log(
+          "Histórico de pedidos atualizado:",
+          pedidosSalvos
+        );
 
-  console.log("Histórico de pedidos atualizado:", pedidosSalvos);
+      } catch (erroHistorico) {
+        console.error(
+          "Não foi possível salvar o histórico local:",
+          erroHistorico
+        );
+      }
 
-} catch (erro) {
-  // O pedido já foi criado na AWS.
-  // Uma falha no histórico local não deve impedir a confirmação.
-  console.error("Não foi possível salvar o histórico local:", erro);
-}
-
-      console.log(
-        "ID salvo na sessão:",
-        sessionStorage.getItem("ultimoPedidoId")
-      );
-
-      // Limpa o carrinho somente depois da confirmação da API.
+      // Limpa o carrinho depois da confirmação da API.
       clearCart();
 
-      window.location.href = "sucesso.html";
+      // Abre a página de sucesso com o ID deste pedido.
+      window.location.href =
+        `sucesso.html?orderId=${encodeURIComponent(orderId)}`;
 
     } catch (erro) {
       console.error("Erro ao finalizar pedido:", erro);
@@ -364,7 +356,6 @@ try {
       }
     }
   });
-
 
   // ==========================================
   // 7. ESTADO INICIAL DO BOTÃO

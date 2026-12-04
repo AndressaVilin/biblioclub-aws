@@ -1,8 +1,13 @@
 
+import { updateCartBadge } from './modules/cart.js';
+
 const API_URL = "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod";
 
 // Aguarda o carregamento do HTML.
 document.addEventListener("DOMContentLoaded", async () => {
+
+  // Atualiza a quantidade exibida na bolinha do carrinho.
+  updateCartBadge();
 
   const listaPedidos = document.getElementById("lista-pedidos");
   const mensagemPedidos = document.getElementById("mensagem-pedidos");
@@ -24,7 +29,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const dados = await resposta.json();
 
-      // Trata o retorno como array ou objeto com índices numéricos.
       if (Array.isArray(dados)) {
         return dados;
       }
@@ -86,11 +90,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     informacoes.className = "flex-1";
 
     const titulo = document.createElement("p");
-    titulo.className = "font-semibold";
+    titulo.className = "font-semibold text-[#4a3b32] dark:text-[#f5f5f4]";
     titulo.textContent = item.titulo;
 
     const quantidade = document.createElement("p");
-    quantidade.className = "text-sm text-stone-600 dark:text-stone-300";
+    quantidade.className = "text-sm text-[#4a3b32]/80 dark:text-[#f5f5f4]/80";
     quantidade.textContent = `Quantidade: ${item.quantidade}`;
 
     informacoes.append(titulo, quantidade);
@@ -110,21 +114,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     `;
 
     const titulo = document.createElement("h3");
-    titulo.className = "font-bold text-lg mb-2";
+    titulo.className = "font-bold text-lg mb-2 text-[#4a3b32] dark:text-[#f5f5f4]";
     titulo.textContent = `Pedido ${pedido.orderId}`;
 
+    // Formata os status para remover os underscores.
+    function formatarStatus(valor) {
+      if (!valor) return "Não informado";
+
+      return valor
+        .toLowerCase()
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, letra => letra.toUpperCase());
+    }
+
     const status = document.createElement("p");
-    status.className = "text-sm mb-2";
-    status.textContent = `Status: ${pedido.status}`;
+    status.className = "text-sm mb-2 text-[#4a3b32]/80 dark:text-[#f5f5f4]/80";
+    status.textContent = `Status: ${formatarStatus(pedido.status)}`;
 
     const preparacao = document.createElement("p");
-    preparacao.className = "text-sm mb-4";
+    preparacao.className = "text-sm mb-4 text-[#4a3b32]/80 dark:text-[#f5f5f4]/80";
     preparacao.textContent =
-      `Preparação: ${pedido.preparacaoStatus}`;
+      `Preparação: ${formatarStatus(pedido.preparacaoStatus)}`;
 
     // Área com os livros do pedido.
     const tituloItens = document.createElement("h4");
-    tituloItens.className = "font-semibold mt-4 mb-2";
+    tituloItens.className = "font-semibold mt-4 mb-2 text-[#4a3b32] dark:text-[#f5f5f4]";
     tituloItens.textContent = "Livros do pedido";
 
     const listaItens = document.createElement("div");
@@ -152,17 +166,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Botão para acompanhar.
     const botao = document.createElement("button");
 
+    botao.type = "button";
     botao.className = `
       bg-[#556b2f] hover:bg-[#4a3b32]
+      dark:bg-[#8a9a5b] dark:hover:bg-[#78884c]
       text-white px-5 py-2.5 rounded-lg
-      text-sm font-semibold transition cursor-pointer
+      text-sm font-semibold transition shadow-sm cursor-pointer
     `;
 
     botao.textContent = "Acompanhar pedido";
 
     botao.addEventListener("click", () => {
-      sessionStorage.setItem("ultimoPedidoId", pedido.orderId);
-      window.location.href = "acompanhamento.html";
+      window.location.href =
+        `acompanhamento.html?orderId=${encodeURIComponent(pedido.orderId)}`;
     });
 
     card.append(

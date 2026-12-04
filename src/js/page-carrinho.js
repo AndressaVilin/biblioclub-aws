@@ -34,7 +34,7 @@ function renderizarCarrinho() {
         <iconify-icon icon="lucide:shopping-cart" class="text-5xl mb-3 text-[#d98880]"></iconify-icon>
         <h2 class="font-bold text-lg text-[#4a3b32] dark:text-[#f5f5f4]">Seu carrinho está vazio</h2>
         <p class="text-xs sm:text-sm text-[#4a3b32]/70 dark:text-[#f5f5f4]/70 mt-1 mb-6">Explore nossa curadoria literária e descubra títulos incríveis.</p>
-        <a href="index.html" class="inline-flex items-center gap-2 bg-[#556b2f] hover:bg-[#4a3b32] text-white text-xs sm:text-sm font-bold py-3 px-6 rounded-xl transition shadow-sm">
+        <a href="index.html" class="inline-flex items-center gap-2 bg-[#556b2f] hover:bg-[#4a3b32] dark:bg-[#8a9a5b] dark:hover:bg-[#78884c] text-white text-xs sm:text-sm font-bold py-3 px-6 rounded-xl transition shadow-sm">
           <iconify-icon icon="lucide:arrow-left" class="text-sm"></iconify-icon>
           Voltar à Loja
         </a>

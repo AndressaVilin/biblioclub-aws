@@ -1,10 +1,18 @@
 
+import { updateCartBadge } from './modules/cart.js';
+
 const API_URL = "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod";
 
 document.addEventListener("DOMContentLoaded", () => {
-  const orderId = sessionStorage.getItem("ultimoPedidoId");
+
+  // Atualiza a quantidade exibida na bolinha do carrinho.
+  updateCartBadge();
+
+  const parametros = new URLSearchParams(window.location.search);
+  const orderId = parametros.get("orderId");
 
   const botaoAtualizar = document.getElementById("btn-atualizar");
+  const iconeAtualizar = botaoAtualizar?.querySelector("iconify-icon");
 
   function formatarMoeda(valor) {
     return Number(valor || 0).toLocaleString("pt-BR", {
@@ -26,10 +34,16 @@ document.addEventListener("DOMContentLoaded", () => {
       PENDENTE: "Pedido pendente",
       CONFIRMADO: "Pedido confirmado",
       CANCELADO: "Pedido cancelado",
-      CONCLUIDO: "Pedido concluído"
+      CONCLUIDO: "Pedido concluído",
+      EM_PROCESSAMENTO: "Em processamento"
     };
 
-    return statusMap[status] || status || "Não informado";
+    if (!status) return "Não informado";
+
+    return statusMap[status] || status
+      .toLowerCase()
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, letra => letra.toUpperCase());
   }
 
   function formatarPreparacao(status) {
@@ -41,11 +55,30 @@ document.addEventListener("DOMContentLoaded", () => {
       ENVIADO: "Pedido enviado"
     };
 
-    return statusMap[status] || status || "Não informado";
+    if (!status) return "Não informado";
+
+    return statusMap[status] || status
+      .toLowerCase()
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, letra => letra.toUpperCase());
   }
 
   function mostrarErro(mensagem) {
     preencher("pedido-itens", mensagem);
+  }
+
+  // Controla o estado visual do botão durante a consulta.
+  function alterarEstadoBotao(carregando) {
+    if (!botaoAtualizar) return;
+
+    botaoAtualizar.disabled = carregando;
+
+    botaoAtualizar.classList.toggle("opacity-60", carregando);
+    botaoAtualizar.classList.toggle("cursor-not-allowed", carregando);
+
+    if (iconeAtualizar) {
+      iconeAtualizar.classList.toggle("animate-spin", carregando);
+    }
   }
 
   async function carregarAcompanhamento() {
@@ -55,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      botaoAtualizar.disabled = true;
+      alterarEstadoBotao(true);
       preencher("mensagem-atualizacao", "Consultando pedido...");
 
       const resposta = await fetch(
@@ -70,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
 
-      // Identificação do pedido
+      // Identificação do pedido.
       preencher("pedido-id", pedido.orderId);
 
       const dataFormatada = pedido.dataCriacao
@@ -79,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       preencher("pedido-data", `Realizado em ${dataFormatada}`);
 
-      // Status
+      // Status.
       preencher("pedido-status", formatarStatus(pedido.status));
 
       preencher(
@@ -87,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formatarPreparacao(pedido.preparacaoStatus)
       );
 
-      // Livros
+      // Livros.
       const containerItens = document.getElementById("pedido-itens");
 
       if (containerItens) {
@@ -103,7 +136,8 @@ document.addEventListener("DOMContentLoaded", () => {
           detalhes.className = "min-w-0 flex-1";
 
           const titulo = document.createElement("p");
-          titulo.className = "font-bold text-sm";
+          titulo.className =
+            "font-bold text-sm text-[#4a3b32] dark:text-[#f5f5f4]";
           titulo.textContent = item.titulo || "Livro";
 
           const autor = document.createElement("p");
@@ -134,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // Valores
+      // Valores.
       preencher(
         "pedido-subtotal",
         formatarMoeda(pedido.resumo?.subtotal)
@@ -165,12 +199,15 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       preencher("mensagem-atualizacao", "Falha na atualização.");
+
     } finally {
-      botaoAtualizar.disabled = false;
+      alterarEstadoBotao(false);
     }
   }
 
-  botaoAtualizar.addEventListener("click", carregarAcompanhamento);
+  if (botaoAtualizar) {
+    botaoAtualizar.addEventListener("click", carregarAcompanhamento);
+  }
 
   carregarAcompanhamento();
 });

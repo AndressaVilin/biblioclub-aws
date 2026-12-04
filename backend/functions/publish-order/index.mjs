@@ -1,4 +1,3 @@
-
 import { SQSClient, SendMessageCommand } from "@aws-sdk/client-sqs";
 
 const sqsClient = new SQSClient({});

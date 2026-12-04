@@ -1,13 +1,12 @@
-
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 
 import {
   DynamoDBDocumentClient,
   GetCommand,
-  TransactWriteCommand
-} from '@aws-sdk/lib-dynamodb';
+  TransactWriteCommand,
+} from "@aws-sdk/lib-dynamodb";
 
-import { randomUUID } from 'node:crypto';
+import { randomUUID } from "node:crypto";
 
 // Cliente do DynamoDB
 const client = new DynamoDBClient({});
@@ -22,20 +21,16 @@ function responder(statusCode, dados) {
   return {
     statusCode,
     headers: {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*'
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
     },
-    body: JSON.stringify(dados)
+    body: JSON.stringify(dados),
   };
 }
 
 // Verifica se o valor é um objeto válido
 function ehObjeto(valor) {
-  return (
-    valor !== null &&
-    typeof valor === 'object' &&
-    !Array.isArray(valor)
-  );
+  return valor !== null && typeof valor === "object" && !Array.isArray(valor);
 }
 
 // Handler da Lambda
@@ -43,20 +38,17 @@ export async function handler(event) {
   try {
     // 1. Verifica as variáveis de ambiente
     if (!PRODUCTS_TABLE || !ORDERS_TABLE) {
-      console.error('Nome de tabela não configurado.');
+      console.error("Nome de tabela não configurado.");
 
       return responder(500, {
-        message: 'Configuração interna do servidor inválida.'
+        message: "Configuração interna do servidor inválida.",
       });
     }
 
     // 2. Verifica o corpo da requisição
-    if (
-      typeof event.body !== 'string' ||
-      event.body.trim() === ''
-    ) {
+    if (typeof event.body !== "string" || event.body.trim() === "") {
       return responder(400, {
-        message: 'Corpo da requisição não informado.'
+        message: "Corpo da requisição não informado.",
       });
     }
 
@@ -65,44 +57,39 @@ export async function handler(event) {
 
     try {
       const conteudo = event.isBase64Encoded
-        ? Buffer.from(event.body, 'base64').toString('utf-8')
+        ? Buffer.from(event.body, "base64").toString("utf-8")
         : event.body;
 
       body = JSON.parse(conteudo);
     } catch {
       return responder(400, {
-        message: 'O corpo da requisição contém um JSON inválido.'
+        message: "O corpo da requisição contém um JSON inválido.",
       });
     }
 
     // 4. Valida a estrutura do pedido
     if (!ehObjeto(body)) {
       return responder(400, {
-        message: 'O corpo da requisição deve ser um objeto JSON.'
+        message: "O corpo da requisição deve ser um objeto JSON.",
       });
     }
 
     // 5. Valida os dados do cliente
     if (!ehObjeto(body.customer)) {
       return responder(400, {
-        message: 'Os dados do cliente são obrigatórios.'
+        message: "Os dados do cliente são obrigatórios.",
       });
     }
 
-    const propriedadesClientePermitidas = [
-      'nome',
-      'email',
-      'endereco'
-    ];
+    const propriedadesClientePermitidas = ["nome", "email", "endereco"];
 
     if (
       Object.keys(body.customer).some(
-        propriedade =>
-          !propriedadesClientePermitidas.includes(propriedade)
+        (propriedade) => !propriedadesClientePermitidas.includes(propriedade)
       )
     ) {
       return responder(400, {
-        message: 'Os dados do cliente contêm propriedades não permitidas.'
+        message: "Os dados do cliente contêm propriedades não permitidas.",
       });
     }
 
@@ -110,74 +97,70 @@ export async function handler(event) {
 
     // Valida nome
     if (
-      typeof nome !== 'string' ||
+      typeof nome !== "string" ||
       nome.trim().length < 2 ||
       nome.trim().length > 100
     ) {
       return responder(400, {
-        message: 'Nome do cliente inválido.'
+        message: "Nome do cliente inválido.",
       });
     }
 
     // Valida e-mail
     const emailNormalizado =
-      typeof email === 'string'
-        ? email.trim().toLowerCase()
-        : '';
+      typeof email === "string" ? email.trim().toLowerCase() : "";
 
-    const emailValido =
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado);
+    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado);
 
     if (!emailValido || emailNormalizado.length > 254) {
       return responder(400, {
-        message: 'E-mail do cliente inválido.'
+        message: "E-mail do cliente inválido.",
       });
     }
 
     // 6. Valida endereço
     if (!ehObjeto(endereco)) {
       return responder(400, {
-        message: 'O endereço do cliente é obrigatório.'
+        message: "O endereço do cliente é obrigatório.",
       });
     }
 
     const propriedadesEnderecoPermitidas = [
-      'cep',
-      'rua',
-      'numero',
-      'complemento',
-      'bairro',
-      'cidade',
-      'estado'
+      "cep",
+      "rua",
+      "numero",
+      "complemento",
+      "bairro",
+      "cidade",
+      "estado",
     ];
 
     if (
       Object.keys(endereco).some(
-        propriedade =>
-          !propriedadesEnderecoPermitidas.includes(propriedade)
+        (propriedade) => !propriedadesEnderecoPermitidas.includes(propriedade)
       )
     ) {
       return responder(400, {
-        message: 'O endereço contém propriedades não permitidas.'
+        message: "O endereço contém propriedades não permitidas.",
       });
     }
 
     const camposEndereco = [
-      'cep',
-      'rua',
-      'numero',
-      'bairro',
-      'cidade',
-      'estado'
+      "cep",
+      "rua",
+      "numero",
+      "bairro",
+      "cidade",
+      "estado",
     ];
 
     for (const campo of camposEndereco) {
       if (
-        typeof endereco[campo] !== 'string' ||
-        endereco[campo].trim() === ''
+        typeof endereco[campo] !== "string" ||
+        endereco[campo].trim() === ""
       ) {
         return responder(400, {
-          message: `O campo ${campo} do endereço é obrigatório.`
+          message: `O campo ${campo} do endereço é obrigatório.`,
         });
       }
     }
@@ -185,26 +168,26 @@ export async function handler(event) {
     // Valida complemento, caso informado
     if (
       endereco.complemento !== undefined &&
-      typeof endereco.complemento !== 'string'
+      typeof endereco.complemento !== "string"
     ) {
       return responder(400, {
-        message: 'Complemento do endereço inválido.'
+        message: "Complemento do endereço inválido.",
       });
     }
 
     // Normaliza CEP e estado
-    const cepNormalizado = endereco.cep.replace(/\D/g, '');
+    const cepNormalizado = endereco.cep.replace(/\D/g, "");
     const estadoNormalizado = endereco.estado.trim().toUpperCase();
 
     if (!/^\d{8}$/.test(cepNormalizado)) {
       return responder(400, {
-        message: 'CEP inválido.'
+        message: "CEP inválido.",
       });
     }
 
     if (!/^[A-Z]{2}$/.test(estadoNormalizado)) {
       return responder(400, {
-        message: 'Estado inválido. Informe a sigla com duas letras.'
+        message: "Estado inválido. Informe a sigla com duas letras.",
       });
     }
 
@@ -214,13 +197,11 @@ export async function handler(event) {
       endereco.numero.trim().length > 20 ||
       endereco.bairro.trim().length > 100 ||
       endereco.cidade.trim().length > 100 ||
-      (
-        typeof endereco.complemento === 'string' &&
-        endereco.complemento.trim().length > 100
-      )
+      (typeof endereco.complemento === "string" &&
+        endereco.complemento.trim().length > 100)
     ) {
       return responder(400, {
-        message: 'Um dos campos do endereço ultrapassou o limite permitido.'
+        message: "Um dos campos do endereço ultrapassou o limite permitido.",
       });
     }
 
@@ -230,27 +211,27 @@ export async function handler(event) {
       rua: endereco.rua.trim(),
       numero: endereco.numero.trim(),
       complemento:
-        typeof endereco.complemento === 'string'
+        typeof endereco.complemento === "string"
           ? endereco.complemento.trim()
-          : '',
+          : "",
       bairro: endereco.bairro.trim(),
       cidade: endereco.cidade.trim(),
-      estado: estadoNormalizado
+      estado: estadoNormalizado,
     };
 
     // 7. Valida a forma de pagamento
-    const formasPagamentoPermitidas = ['pix', 'cartao'];
+    const formasPagamentoPermitidas = ["pix", "cartao"];
 
     if (!formasPagamentoPermitidas.includes(body.paymentMethod)) {
       return responder(400, {
-        message: 'Forma de pagamento inválida.'
+        message: "Forma de pagamento inválida.",
       });
     }
 
     // 8. Valida os produtos
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return responder(400, {
-        message: 'O pedido precisa conter pelo menos um produto.'
+        message: "O pedido precisa conter pelo menos um produto.",
       });
     }
 
@@ -258,44 +239,38 @@ export async function handler(event) {
     for (const item of body.items) {
       if (!ehObjeto(item)) {
         return responder(400, {
-          message: 'Um dos itens do pedido possui formato inválido.'
+          message: "Um dos itens do pedido possui formato inválido.",
         });
       }
 
       // Não aceita propriedades inesperadas
-      const propriedadesPermitidas = [
-        'productId',
-        'quantidade'
-      ];
+      const propriedadesPermitidas = ["productId", "quantidade"];
 
       const possuiPropriedadeInvalida = Object.keys(item).some(
-        propriedade => !propriedadesPermitidas.includes(propriedade)
+        (propriedade) => !propriedadesPermitidas.includes(propriedade)
       );
 
       if (possuiPropriedadeInvalida) {
         return responder(400, {
-          message: 'Um dos itens contém propriedades não permitidas.'
+          message: "Um dos itens contém propriedades não permitidas.",
         });
       }
 
       // Valida o ID
       if (
-        typeof item.productId !== 'string' ||
-        item.productId.trim() === '' ||
+        typeof item.productId !== "string" ||
+        item.productId.trim() === "" ||
         item.productId.trim().length > 100
       ) {
         return responder(400, {
-          message: 'Identificador de produto inválido.'
+          message: "Identificador de produto inválido.",
         });
       }
 
       // Valida a quantidade
-      if (
-        !Number.isSafeInteger(item.quantidade) ||
-        item.quantidade <= 0
-      ) {
+      if (!Number.isSafeInteger(item.quantidade) || item.quantidade <= 0) {
         return responder(400, {
-          message: 'A quantidade deve ser um número inteiro positivo.'
+          message: "A quantidade deve ser um número inteiro positivo.",
         });
       }
     }
@@ -306,15 +281,13 @@ export async function handler(event) {
     for (const item of body.items) {
       const productId = item.productId.trim();
 
-      const quantidadeAtual =
-        quantidadesPorProduto.get(productId) || 0;
+      const quantidadeAtual = quantidadesPorProduto.get(productId) || 0;
 
-      const novaQuantidade =
-        quantidadeAtual + item.quantidade;
+      const novaQuantidade = quantidadeAtual + item.quantidade;
 
       if (!Number.isSafeInteger(novaQuantidade)) {
         return responder(400, {
-          message: 'Quantidade inválida para um dos produtos.'
+          message: "Quantidade inválida para um dos produtos.",
         });
       }
 
@@ -325,14 +298,14 @@ export async function handler(event) {
       quantidadesPorProduto,
       ([productId, quantidade]) => ({
         productId,
-        quantidade
+        quantidade,
       })
     );
 
     // Uma operação por produto + uma operação para gravar o pedido
     if (itensNormalizados.length > 99) {
       return responder(400, {
-        message: 'O pedido possui produtos demais.'
+        message: "O pedido possui produtos demais.",
       });
     }
 
@@ -344,15 +317,15 @@ export async function handler(event) {
         new GetCommand({
           TableName: PRODUCTS_TABLE,
           Key: {
-            id: item.productId
-          }
+            id: item.productId,
+          },
         })
       );
 
       produtosEncontrados.push({
         produto: resultado.Item,
         productId: item.productId,
-        quantidade: item.quantidade
+        quantidade: item.quantidade,
       });
     }
 
@@ -360,7 +333,7 @@ export async function handler(event) {
     for (const item of produtosEncontrados) {
       if (!item.produto) {
         return responder(404, {
-          message: `Produto ${item.productId} não encontrado.`
+          message: `Produto ${item.productId} não encontrado.`,
         });
       }
     }
@@ -376,52 +349,46 @@ export async function handler(event) {
 
       // Verifica a integridade dos dados do produto
       if (
-        typeof produto.id !== 'string' ||
+        typeof produto.id !== "string" ||
         produto.id !== item.productId ||
-        typeof produto.titulo !== 'string' ||
-        produto.titulo.trim() === '' ||
-        typeof produto.autor !== 'string' ||
-        produto.autor.trim() === ''
+        typeof produto.titulo !== "string" ||
+        produto.titulo.trim() === "" ||
+        typeof produto.autor !== "string" ||
+        produto.autor.trim() === ""
       ) {
-        console.error(
-          'Dados incompletos do produto:',
-          item.productId
-        );
+        console.error("Dados incompletos do produto:", item.productId);
 
         return responder(500, {
-          message: 'Os dados de um produto estão inconsistentes.'
+          message: "Os dados de um produto estão inconsistentes.",
         });
       }
 
       // Valida o estoque
-      if (
-        !Number.isSafeInteger(produto.estoque) ||
-        produto.estoque < 0
-      ) {
-        console.error('Estoque inválido:', produto.id);
+      if (!Number.isSafeInteger(produto.estoque) || produto.estoque < 0) {
+        console.error("Estoque inválido:", produto.id);
 
         return responder(500, {
-          message: 'Não foi possível validar o estoque de um produto.'
+          message: "Não foi possível validar o estoque de um produto.",
         });
       }
 
       if (quantidade > produto.estoque) {
         return responder(409, {
           message: `Estoque insuficiente para o produto ${produto.id}.`,
-          estoqueDisponivel: produto.estoque
+          estoqueDisponivel: produto.estoque,
         });
       }
 
       // Valida o preço
       if (
-        typeof produto.preco !== 'number' ||
+        typeof produto.preco !== "number" ||
         !Number.isFinite(produto.preco) ||
         produto.preco < 0
       ) {
-        console.error('Preço inválido:', produto.id);
+        console.error("Preço inválido:", produto.id);
 
         return responder(500, {
-          message: 'Não foi possível calcular o preço de um produto.'
+          message: "Não foi possível calcular o preço de um produto.",
         });
       }
 
@@ -433,23 +400,19 @@ export async function handler(event) {
         !Number.isSafeInteger(precoUnitarioCentavos) ||
         Math.abs(valorEmCentavos - precoUnitarioCentavos) > 0.000001
       ) {
-        console.error(
-          'Preço com precisão inválida:',
-          produto.id
-        );
+        console.error("Preço com precisão inválida:", produto.id);
 
         return responder(500, {
-          message: 'O preço de um produto possui formato inválido.'
+          message: "O preço de um produto possui formato inválido.",
         });
       }
 
       // Calcula o total do item
-      const totalItemCentavos =
-        precoUnitarioCentavos * quantidade;
+      const totalItemCentavos = precoUnitarioCentavos * quantidade;
 
       if (!Number.isSafeInteger(totalItemCentavos)) {
         return responder(500, {
-          message: 'Valor inválido para um dos produtos.'
+          message: "Valor inválido para um dos produtos.",
         });
       }
 
@@ -457,7 +420,7 @@ export async function handler(event) {
 
       if (!Number.isSafeInteger(subtotalCentavos)) {
         return responder(500, {
-          message: 'O valor total do pedido ultrapassa o limite permitido.'
+          message: "O valor total do pedido ultrapassa o limite permitido.",
         });
       }
 
@@ -468,21 +431,19 @@ export async function handler(event) {
         autor: produto.autor,
         precoUnitarioCentavos,
         quantidade,
-        totalItemCentavos
+        totalItemCentavos,
       });
     }
 
     // 14. Calcula o frete
-    const freteCentavos =
-      subtotalCentavos >= 15000 ? 0 : 1500;
+    const freteCentavos = subtotalCentavos >= 15000 ? 0 : 1500;
 
     // 15. Calcula o total
-    const totalCentavos =
-      subtotalCentavos + freteCentavos;
+    const totalCentavos = subtotalCentavos + freteCentavos;
 
     if (!Number.isSafeInteger(totalCentavos)) {
       return responder(500, {
-        message: 'O valor total do pedido ultrapassa o limite permitido.'
+        message: "O valor total do pedido ultrapassa o limite permitido.",
       });
     }
 
@@ -490,12 +451,12 @@ export async function handler(event) {
     const pedido = {
       orderId: randomUUID(),
       dataCriacao: new Date().toISOString(),
-      status: 'PENDENTE',
+      status: "PENDENTE",
 
       cliente: {
         nome: nome.trim(),
         email: emailNormalizado,
-        endereco: enderecoNormalizado
+        endereco: enderecoNormalizado,
       },
 
       formaPagamento: body.paymentMethod,
@@ -503,7 +464,7 @@ export async function handler(event) {
       itens: itensDoPedido,
       subtotalCentavos,
       freteCentavos,
-      totalCentavos
+      totalCentavos,
     };
 
     // 17. Prepara as operações da transação
@@ -516,23 +477,22 @@ export async function handler(event) {
           TableName: PRODUCTS_TABLE,
 
           Key: {
-            id: item.produto.id
+            id: item.produto.id,
           },
 
-          UpdateExpression:
-            'SET #estoque = #estoque - :quantidade',
+          UpdateExpression: "SET #estoque = #estoque - :quantidade",
 
           ConditionExpression:
-            'attribute_exists(id) AND #estoque >= :quantidade',
+            "attribute_exists(id) AND #estoque >= :quantidade",
 
           ExpressionAttributeNames: {
-            '#estoque': 'estoque'
+            "#estoque": "estoque",
           },
 
           ExpressionAttributeValues: {
-            ':quantidade': item.quantidade
-          }
-        }
+            ":quantidade": item.quantidade,
+          },
+        },
       });
     }
 
@@ -542,15 +502,14 @@ export async function handler(event) {
         TableName: ORDERS_TABLE,
         Item: pedido,
 
-        ConditionExpression:
-          'attribute_not_exists(orderId)'
-      }
+        ConditionExpression: "attribute_not_exists(orderId)",
+      },
     });
 
     // 18. Executa a transação atomicamente
     await docClient.send(
       new TransactWriteCommand({
-        TransactItems: operacoes
+        TransactItems: operacoes,
       })
     );
 
@@ -558,46 +517,46 @@ export async function handler(event) {
     const resumo = {
       subtotal: subtotalCentavos / 100,
       frete: freteCentavos / 100,
-      total: totalCentavos / 100
+      total: totalCentavos / 100,
     };
 
-    console.log('Pedido criado:', pedido.orderId);
-    console.log('Resumo do pedido:', resumo);
+    console.log("Pedido criado:", pedido.orderId);
+    console.log("Resumo do pedido:", resumo);
 
     // 20. Retorna sucesso
     return responder(201, {
-      message: 'Pedido criado com sucesso.',
+      message: "Pedido criado com sucesso.",
       orderId: pedido.orderId,
       status: pedido.status,
       resumo,
       cliente: pedido.cliente,
-      formaPagamento: pedido.formaPagamento
+      formaPagamento: pedido.formaPagamento,
     });
-
   } catch (erro) {
-    console.error('Erro ao criar pedido:', erro);
+    console.error("Erro ao criar pedido:", erro);
 
     // Conflito durante a transação
-    if (erro.name === 'TransactionCanceledException') {
+    if (erro.name === "TransactionCanceledException") {
       return responder(409, {
-        message: 'Não foi possível concluir o pedido. O estoque pode ter sido alterado. Atualize o carrinho e tente novamente.'
+        message:
+          "Não foi possível concluir o pedido. O estoque pode ter sido alterado. Atualize o carrinho e tente novamente.",
       });
     }
 
     // Erros temporários do DynamoDB
     if (
-      erro.name === 'ThrottlingException' ||
-      erro.name === 'ProvisionedThroughputExceededException' ||
-      erro.name === 'RequestLimitExceeded'
+      erro.name === "ThrottlingException" ||
+      erro.name === "ProvisionedThroughputExceededException" ||
+      erro.name === "RequestLimitExceeded"
     ) {
       return responder(503, {
-        message: 'Serviço temporariamente indisponível. Tente novamente.'
+        message: "Serviço temporariamente indisponível. Tente novamente.",
       });
     }
 
     // Demais erros internos
     return responder(500, {
-      message: 'Erro interno ao criar pedido.'
+      message: "Erro interno ao criar pedido.",
     });
   }
 }

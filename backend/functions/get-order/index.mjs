@@ -1,10 +1,6 @@
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-
-import {
-  DynamoDBDocumentClient,
-  GetCommand
-} from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand } from "@aws-sdk/lib-dynamodb";
 
 // Cliente do DynamoDB
 const client = new DynamoDBClient({});
@@ -18,10 +14,10 @@ function responder(statusCode, dados) {
   return {
     statusCode,
     headers: {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*'
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
     },
-    body: JSON.stringify(dados)
+    body: JSON.stringify(dados),
   };
 }
 
@@ -30,10 +26,10 @@ export async function handler(event) {
   try {
     // 1. Verifica a configuração
     if (!ORDERS_TABLE) {
-      console.error('Tabela de pedidos não configurada.');
+      console.error("Tabela de pedidos não configurada.");
 
       return responder(500, {
-        message: 'Configuração interna do servidor inválida.'
+        message: "Configuração interna do servidor inválida.",
       });
     }
 
@@ -41,11 +37,13 @@ export async function handler(event) {
     const orderId = event.pathParameters?.orderId;
 
     if (
-      typeof orderId !== 'string' ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)
+      typeof orderId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        orderId
+      )
     ) {
       return responder(400, {
-        message: 'Identificador do pedido inválido.'
+        message: "Identificador do pedido inválido.",
       });
     }
 
@@ -54,15 +52,15 @@ export async function handler(event) {
       new GetCommand({
         TableName: ORDERS_TABLE,
         Key: {
-          orderId
-        }
+          orderId,
+        },
       })
     );
 
     // 4. Verifica se o pedido existe
     if (!resultado.Item) {
       return responder(404, {
-        message: 'Pedido não encontrado.'
+        message: "Pedido não encontrado.",
       });
     }
 
@@ -80,15 +78,14 @@ export async function handler(event) {
       resumo: {
         subtotal: pedido.subtotalCentavos / 100,
         frete: pedido.freteCentavos / 100,
-        total: pedido.totalCentavos / 100
-      }
+        total: pedido.totalCentavos / 100,
+      },
     });
-
   } catch (erro) {
-    console.error('Erro ao consultar pedido:', erro);
+    console.error("Erro ao consultar pedido:", erro);
 
     return responder(500, {
-      message: 'Erro interno ao consultar pedido.'
+      message: "Erro interno ao consultar pedido.",
     });
   }
 }
