@@ -1,0 +1,25 @@
+PASSO 2 - Login no site (copie por cima do projeto, mantendo as pastas)
+
+Precisa do passo 1 ja aplicado. Faca o deploy so depois deste passo.
+
+ALTERADO src/acompanhamento.html
+ALTERADO src/admin-pedidos.html
+ALTERADO src/carrinho.html
+ALTERADO src/checkout.html
+ALTERADO src/index.html
+ALTERADO src/js/modules/api.js
+ALTERADO src/js/modules/checkout-order.js
+ALTERADO src/js/page-acompanhamento.js
+ALTERADO src/js/page-admin-pedidos.js
+ALTERADO src/js/page-checkout.js
+ALTERADO src/js/page-meus-pedidos.js
+ALTERADO src/js/page-sucesso.js
+ALTERADO src/meus-pedidos.html
+ALTERADO src/produto.html
+ALTERADO src/sucesso.html
+NOVO     src/js/auth-ui.js
+NOVO     src/js/modules/api-client.js
+NOVO     src/js/modules/auth.js
+NOVO     src/js/modules/config.js
+NOVO     src/js/page-login.js
+NOVO     src/login.html

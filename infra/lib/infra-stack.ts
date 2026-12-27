@@ -12,6 +12,12 @@ import * as sqs from "aws-cdk-lib/aws-sqs";
 import * as lambdaEventSources from "aws-cdk-lib/aws-lambda-event-sources";
 import * as path from "node:path";
 import * as lambdaDestinations from "aws-cdk-lib/aws-lambda-destinations";
+import * as cognito from "aws-cdk-lib/aws-cognito";
+import * as sns from "aws-cdk-lib/aws-sns";
+import * as subscriptions from "aws-cdk-lib/aws-sns-subscriptions";
+import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
+import * as cloudwatchActions from "aws-cdk-lib/aws-cloudwatch-actions";
+import * as budgets from "aws-cdk-lib/aws-budgets";
 
 export class InfraStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -25,6 +31,27 @@ export class InfraStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
     });
+
+    // CloudFront
+    const distribution = new cloudfront.Distribution(
+      this,
+      "BiblioclubDistribution",
+      {
+        defaultBehavior: {
+          origin: origins.S3BucketOrigin.withOriginAccessControl(siteBucket),
+          viewerProtocolPolicy:
+            cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        },
+        defaultRootObject: "index.html",
+      }
+    );
+
+    // Origens autorizadas a chamar a API (CORS). Para testar a partir do
+    // computador, informe -c devOrigin=http://localhost:8080 no deploy.
+    const siteUrl = `https://${distribution.distributionDomainName}`;
+    const devOrigin = this.node.tryGetContext("devOrigin") as string | undefined;
+    const allowedOrigins = [siteUrl, ...(devOrigin ? [devOrigin] : [])];
+    const corsEnv = { ALLOWED_ORIGINS: allowedOrigins.join(",") };
 
     // Tabela de produtos
     const productsTable = new dynamodb.Table(this, "BiblioclubProductsTable", {
@@ -49,6 +76,48 @@ export class InfraStack extends cdk.Stack {
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       stream: dynamodb.StreamViewType.NEW_IMAGE,
       removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    // Índice para listar os pedidos de cada usuário, do mais recente ao mais antigo
+    ordersTable.addGlobalSecondaryIndex({
+      indexName: "UserOrdersIndex",
+      partitionKey: {
+        name: "userId",
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: "dataCriacao",
+        type: dynamodb.AttributeType.STRING,
+      },
+      projectionType: dynamodb.ProjectionType.ALL,
+    });
+
+    // Cognito: contas dos clientes
+    const userPool = new cognito.UserPool(this, "BiblioclubUserPool", {
+      userPoolName: "BiblioclubUsers",
+      selfSignUpEnabled: true,
+      signInAliases: { email: true },
+      autoVerify: { email: true },
+      standardAttributes: {
+        email: { required: true, mutable: false },
+        fullname: { required: true, mutable: true },
+      },
+      passwordPolicy: {
+        minLength: 8,
+        requireLowercase: true,
+        requireUppercase: true,
+        requireDigits: true,
+        requireSymbols: false,
+      },
+      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    // Grupo dos administradores da loja
+    new cognito.CfnUserPoolGroup(this, "BiblioclubAdminGroup", {
+      userPoolId: userPool.userPoolId,
+      groupName: "admin",
+      description: "Administradores do BiblioClub",
     });
 
     // Fila para mensagens que falharam no processamento
@@ -158,6 +227,7 @@ export class InfraStack extends cdk.Stack {
           path.join(__dirname, "../../backend/functions/get-products")
         ),
         environment: {
+          ...corsEnv,
           PRODUCTS_TABLE: productsTable.tableName,
         },
         timeout: cdk.Duration.seconds(10),
@@ -179,6 +249,7 @@ export class InfraStack extends cdk.Stack {
           path.join(__dirname, "../../backend/functions/create-order")
         ),
         environment: {
+          ...corsEnv,
           PRODUCTS_TABLE: productsTable.tableName,
           ORDERS_TABLE: ordersTable.tableName,
         },
@@ -209,6 +280,7 @@ export class InfraStack extends cdk.Stack {
         path.join(__dirname, "../../backend/functions/get-order")
       ),
       environment: {
+        ...corsEnv,
         ORDERS_TABLE: ordersTable.tableName,
       },
       timeout: cdk.Duration.seconds(10),
@@ -218,7 +290,7 @@ export class InfraStack extends cdk.Stack {
     // Permite consultar somente um pedido pelo seu ID
     ordersTable.grant(getOrderFunction, "dynamodb:GetItem");
 
-    // Lambda para listar todos os pedidos
+    // Lambda para listar os pedidos do usuário autenticado
     const getOrdersFunction = new lambda.Function(this, "GetOrdersFunction", {
       functionName: "BiblioclubGetOrders",
       runtime: lambda.Runtime.NODEJS_22_X,
@@ -227,6 +299,7 @@ export class InfraStack extends cdk.Stack {
         path.join(__dirname, "../../backend/functions/get-orders")
       ),
       environment: {
+        ...corsEnv,
         ORDERS_TABLE: ordersTable.tableName,
       },
       timeout: cdk.Duration.seconds(15),
@@ -234,7 +307,30 @@ export class InfraStack extends cdk.Stack {
     });
 
     // Permite listar os pedidos no DynamoDB
-    ordersTable.grant(getOrdersFunction, "dynamodb:Scan");
+    // Lista somente os pedidos do usuário autenticado, pelo índice por usuário
+    ordersTable.grant(getOrdersFunction, "dynamodb:Query");
+
+    // Lambda para listar todos os pedidos (somente administradores)
+    const adminGetOrdersFunction = new lambda.Function(
+      this,
+      "AdminGetOrdersFunction",
+      {
+        functionName: "BiblioclubAdminGetOrders",
+        runtime: lambda.Runtime.NODEJS_22_X,
+        handler: "index.handler",
+        code: lambda.Code.fromAsset(
+          path.join(__dirname, "../../backend/functions/admin-get-orders")
+        ),
+        environment: {
+          ...corsEnv,
+          ORDERS_TABLE: ordersTable.tableName,
+        },
+        timeout: cdk.Duration.seconds(15),
+        memorySize: 128,
+      }
+    );
+
+    ordersTable.grant(adminGetOrdersFunction, "dynamodb:Scan");
 
     // Lambda para consultar os dados de acompanhamento do pedido
     const getOrderTrackingFunction = new lambda.Function(
@@ -248,6 +344,7 @@ export class InfraStack extends cdk.Stack {
           path.join(__dirname, "../../backend/functions/get-order-tracking")
         ),
         environment: {
+          ...corsEnv,
           ORDERS_TABLE: ordersTable.tableName,
         },
         timeout: cdk.Duration.seconds(10),
@@ -270,6 +367,7 @@ export class InfraStack extends cdk.Stack {
           path.join(__dirname, "../../backend/functions/update-order-status")
         ),
         environment: {
+          ...corsEnv,
           ORDERS_TABLE: ordersTable.tableName,
         },
         timeout: cdk.Duration.seconds(10),
@@ -289,13 +387,45 @@ export class InfraStack extends cdk.Stack {
       restApiName: "Biblioclub API",
       description: "API para catálogo e pedidos do Biblioclub",
       defaultCorsPreflightOptions: {
-        allowOrigins: apigateway.Cors.ALL_ORIGINS,
+        allowOrigins: allowedOrigins,
         allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
-        allowHeaders: ["Content-Type"],
+        allowHeaders: ["Content-Type", "Authorization"],
       },
     });
 
-    // Integração GET /products
+    // Respostas de erro do próprio API Gateway (401, 403, 5xx) também
+    // precisam de CORS, senão o navegador esconde o motivo do erro.
+    const corsGatewayHeaders = {
+      "Access-Control-Allow-Origin": `'${siteUrl}'`,
+      "Access-Control-Allow-Headers": "'Content-Type,Authorization'",
+    };
+
+    productsApi.addGatewayResponse("Default4xxResponse", {
+      type: apigateway.ResponseType.DEFAULT_4XX,
+      responseHeaders: corsGatewayHeaders,
+    });
+
+    productsApi.addGatewayResponse("Default5xxResponse", {
+      type: apigateway.ResponseType.DEFAULT_5XX,
+      responseHeaders: corsGatewayHeaders,
+    });
+
+    // Valida o token (ID token) do Cognito antes de chamar a Lambda
+    const authorizer = new apigateway.CognitoUserPoolsAuthorizer(
+      this,
+      "BiblioclubAuthorizer",
+      {
+        cognitoUserPools: [userPool],
+        identitySource: "method.request.header.Authorization",
+      }
+    );
+
+    const protegido: apigateway.MethodOptions = {
+      authorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+    };
+
+    // Integração GET /products (público)
     const productsIntegration = new apigateway.LambdaIntegration(
       getProductsFunction
     );
@@ -312,14 +442,14 @@ export class InfraStack extends cdk.Stack {
       getOrdersFunction
     );
 
-    ordersResource.addMethod("GET", getOrdersIntegration);
+    ordersResource.addMethod("GET", getOrdersIntegration, protegido);
 
     // Integração POST /orders
     const ordersIntegration = new apigateway.LambdaIntegration(
       createOrderFunction
     );
 
-    ordersResource.addMethod("POST", ordersIntegration);
+    ordersResource.addMethod("POST", ordersIntegration, protegido);
 
     // Integração GET /orders/{orderId}
     const orderByIdResource = ordersResource.addResource("{orderId}");
@@ -328,7 +458,7 @@ export class InfraStack extends cdk.Stack {
       getOrderFunction
     );
 
-    orderByIdResource.addMethod("GET", getOrderIntegration);
+    orderByIdResource.addMethod("GET", getOrderIntegration, protegido);
 
     // Integração GET /orders/{orderId}/tracking
     const getOrderTrackingIntegration = new apigateway.LambdaIntegration(
@@ -338,7 +468,7 @@ export class InfraStack extends cdk.Stack {
     // Recurso /orders/{orderId}/tracking
     const orderTrackingResource = orderByIdResource.addResource("tracking");
 
-    orderTrackingResource.addMethod("GET", getOrderTrackingIntegration);
+    orderTrackingResource.addMethod("GET", getOrderTrackingIntegration, protegido);
 
     // Integração PATCH /orders/{orderId}/status
     const updateOrderStatusIntegration = new apigateway.LambdaIntegration(
@@ -348,29 +478,201 @@ export class InfraStack extends cdk.Stack {
     // Recurso /orders/{orderId}/status
     const orderStatusResource = orderByIdResource.addResource("status");
 
-    orderStatusResource.addMethod("PATCH", updateOrderStatusIntegration);
+    orderStatusResource.addMethod(
+      "PATCH",
+      updateOrderStatusIntegration,
+      protegido
+    );
 
-    // CloudFront
-    const distribution = new cloudfront.Distribution(
-      this,
-      "BiblioclubDistribution",
-      {
-        defaultBehavior: {
-          origin: origins.S3BucketOrigin.withOriginAccessControl(siteBucket),
-          viewerProtocolPolicy:
-            cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-        },
-        defaultRootObject: "index.html",
-      }
+    // Integração GET /admin/orders (a Lambda exige o grupo admin)
+    const adminGetOrdersIntegration = new apigateway.LambdaIntegration(
+      adminGetOrdersFunction
+    );
+
+    productsApi.root
+      .addResource("admin")
+      .addResource("orders")
+      .addMethod("GET", adminGetOrdersIntegration, protegido);
+
+    // App client do frontend. O login usa páginas próprias do site, que chamam
+    // a API do Cognito diretamente (sem o Hosted UI e sem URLs de callback).
+    const userPoolClient = userPool.addClient("BiblioclubWebClient", {
+      userPoolClientName: "BiblioclubWeb",
+      generateSecret: false,
+      preventUserExistenceErrors: true,
+      authFlows: { userPassword: true },
+      idTokenValidity: cdk.Duration.hours(1),
+      accessTokenValidity: cdk.Duration.hours(1),
+      refreshTokenValidity: cdk.Duration.days(30),
+    });
+
+    // Por padrão, cada deploy invalida o cache do CloudFront. Se a conta bloquear
+    // cloudfront:CreateInvalidation (por exemplo, por uma política da organização),
+    // o deploy falha. Nesse caso use: npx cdk deploy -c skipInvalidation=true
+    // Sem a invalidação, arquivos alterados do site só aparecem quando o cache
+    // do CloudFront expira (até 24 horas) ou quando alguém invalida manualmente.
+    const semInvalidacao = ["true", true].includes(
+      this.node.tryGetContext("skipInvalidation")
     );
 
     // Publicação dos arquivos do frontend
     new s3deploy.BucketDeployment(this, "DeployWebsiteFiles", {
-      sources: [s3deploy.Source.asset("../src")],
+      sources: [
+        s3deploy.Source.asset("../src"),
+        // Configuração gerada no deploy, lida pelo frontend (config.json)
+        s3deploy.Source.jsonData("config.json", {
+          apiUrl: productsApi.url,
+          region: this.region,
+          clientId: userPoolClient.userPoolClientId,
+        }),
+      ],
       destinationBucket: siteBucket,
-      distribution,
-      distributionPaths: ["/*"],
+      ...(semInvalidacao ? {} : { distribution, distributionPaths: ["/*"] }),
     });
+
+    // ==========================================
+    // Monitoramento: alarmes e orçamento
+    // ==========================================
+    // Informe o e-mail que receberá os avisos no deploy:
+    //   npx cdk deploy -c alertEmail=voce@exemplo.com -c monthlyBudgetUsd=10
+    const alertEmail = this.node.tryGetContext("alertEmail") as
+      | string
+      | undefined;
+
+    const monthlyBudgetUsd = Number(
+      this.node.tryGetContext("monthlyBudgetUsd") ?? 10
+    );
+
+    const alertsTopic = new sns.Topic(this, "BiblioclubAlertsTopic", {
+      topicName: "BiblioclubAlerts",
+      displayName: "Alertas do BiblioClub",
+    });
+
+    if (alertEmail) {
+      alertsTopic.addSubscription(new subscriptions.EmailSubscription(alertEmail));
+    } else {
+      cdk.Annotations.of(this).addWarningV2(
+        "biblioclub:no-alert-email",
+        "Sem -c alertEmail=<e-mail>: os alarmes serão criados, mas ninguém será avisado, e o Budget não será criado."
+      );
+    }
+
+    const alarmAction = new cloudwatchActions.SnsAction(alertsTopic);
+    const cincoMinutos = cdk.Duration.minutes(5);
+
+    const criarAlarme = (
+      id: string,
+      metric: cloudwatch.IMetric,
+      descricao: string,
+      threshold = 1
+    ) => {
+      const alarme = new cloudwatch.Alarm(this, id, {
+        metric,
+        threshold,
+        evaluationPeriods: 1,
+        comparisonOperator:
+          cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+        treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+        alarmDescription: descricao,
+      });
+
+      alarme.addAlarmAction(alarmAction);
+
+      return alarme;
+    };
+
+    // Mensagem parada em uma DLQ significa pedido que não foi processado
+    criarAlarme(
+      "OrdersDlqAlarm",
+      ordersDlq.metricApproximateNumberOfMessagesVisible({
+        period: cincoMinutos,
+        statistic: "Maximum",
+      }),
+      "Há mensagens na BiblioclubOrdersDLQ: falha no processamento de pedidos."
+    );
+
+    criarAlarme(
+      "PublishOrderDlqAlarm",
+      publishOrderDlq.metricApproximateNumberOfMessagesVisible({
+        period: cincoMinutos,
+        statistic: "Maximum",
+      }),
+      "Há eventos na BiblioclubPublishOrderDLQ: falha ao publicar pedidos na fila."
+    );
+
+    // Eventos do DynamoDB Streams esperando mais de 5 minutos para serem lidos
+    criarAlarme(
+      "PublishOrderIteratorAgeAlarm",
+      publishOrderFunction.metric("IteratorAge", {
+        period: cincoMinutos,
+        statistic: "Maximum",
+      }),
+      "A Lambda BiblioclubPublishOrder está atrasada na leitura do DynamoDB Streams.",
+      5 * 60 * 1000
+    );
+
+    const funcoesMonitoradas: Record<string, lambda.Function> = {
+      GetProducts: getProductsFunction,
+      CreateOrder: createOrderFunction,
+      GetOrder: getOrderFunction,
+      GetOrders: getOrdersFunction,
+      AdminGetOrders: adminGetOrdersFunction,
+      GetOrderTracking: getOrderTrackingFunction,
+      UpdateOrderStatus: updateOrderStatusFunction,
+      PublishOrder: publishOrderFunction,
+      ProcessOrder: processOrderFunction,
+    };
+
+    for (const [nome, funcao] of Object.entries(funcoesMonitoradas)) {
+      criarAlarme(
+        `${nome}ErrorsAlarm`,
+        funcao.metricErrors({ period: cincoMinutos, statistic: "Sum" }),
+        `A Lambda ${funcao.functionName} registrou erros nos últimos 5 minutos.`
+      );
+    }
+
+    criarAlarme(
+      "ApiServerErrorsAlarm",
+      productsApi.metricServerError({ period: cincoMinutos, statistic: "Sum" }),
+      "O API Gateway devolveu erros 5xx nos últimos 5 minutos.",
+      5
+    );
+
+    // Orçamento mensal da conta (todos os serviços), com aviso por e-mail
+    if (alertEmail) {
+      const assinante = [
+        { subscriptionType: "EMAIL", address: alertEmail },
+      ];
+
+      new budgets.CfnBudget(this, "BiblioclubMonthlyBudget", {
+        budget: {
+          budgetName: "BiblioclubMensal",
+          budgetType: "COST",
+          timeUnit: "MONTHLY",
+          budgetLimit: { amount: monthlyBudgetUsd, unit: "USD" },
+        },
+        notificationsWithSubscribers: [
+          {
+            notification: {
+              notificationType: "ACTUAL",
+              comparisonOperator: "GREATER_THAN",
+              threshold: 80,
+              thresholdType: "PERCENTAGE",
+            },
+            subscribers: assinante,
+          },
+          {
+            notification: {
+              notificationType: "FORECASTED",
+              comparisonOperator: "GREATER_THAN",
+              threshold: 100,
+              thresholdType: "PERCENTAGE",
+            },
+            subscribers: assinante,
+          },
+        ],
+      });
+    }
 
     // Outputs
     new cdk.CfnOutput(this, "CloudFrontURL", {
@@ -386,6 +688,21 @@ export class InfraStack extends cdk.Stack {
     new cdk.CfnOutput(this, "OrdersTableName", {
       value: ordersTable.tableName,
       description: "Nome da tabela DynamoDB de pedidos",
+    });
+
+    new cdk.CfnOutput(this, "AlertsTopicArn", {
+      value: alertsTopic.topicArn,
+      description: "Tópico SNS que recebe os alarmes",
+    });
+
+    new cdk.CfnOutput(this, "UserPoolId", {
+      value: userPool.userPoolId,
+      description: "ID do Cognito User Pool",
+    });
+
+    new cdk.CfnOutput(this, "UserPoolClientId", {
+      value: userPoolClient.userPoolClientId,
+      description: "ID do app client do frontend",
     });
 
     new cdk.CfnOutput(this, "ProductsApiURL", {

@@ -1,6 +1,4 @@
-
-const API_URL =
-  "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod/orders";
+import { apiFetch } from "./api-client.js";
 
 export async function criarPedido(carrinho, dadosCliente, paymentMethod) {
   if (!Array.isArray(carrinho) || carrinho.length === 0) {
@@ -37,7 +35,8 @@ export async function criarPedido(carrinho, dadosCliente, paymentMethod) {
     items
   };
 
-  const resposta = await fetch(API_URL, {
+  const resposta = await apiFetch("/orders", {
+    auth: true,
     method: "POST",
     headers: {
       "Content-Type": "application/json"

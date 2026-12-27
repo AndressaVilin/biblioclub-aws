@@ -1,7 +1,7 @@
 
 import { updateCartBadge } from './modules/cart.js';
-
-const API_URL = "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod";
+import { apiFetch } from './modules/api-client.js';
+import { requireLogin } from './modules/auth.js';
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -87,12 +87,15 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (!(await requireLogin())) return;
+
     try {
       alterarEstadoBotao(true);
       preencher("mensagem-atualizacao", "Consultando pedido...");
 
-      const resposta = await fetch(
-        `${API_URL}/orders/${encodeURIComponent(orderId)}/tracking`
+      const resposta = await apiFetch(
+        `/orders/${encodeURIComponent(orderId)}/tracking`,
+        { auth: true }
       );
 
       const pedido = await resposta.json();

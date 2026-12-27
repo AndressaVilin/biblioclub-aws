@@ -1,5 +1,6 @@
 
-const API_URL = "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod";
+import { apiFetch } from "./modules/api-client.js";
+import { requireLogin } from "./modules/auth.js";
 
 // Elementos da página
 const listaPedidos = document.getElementById("lista-pedidos");
@@ -244,9 +245,10 @@ async function atualizarStatusPedido(orderId, proximoStatus, botao) {
       botao.disabled = true;
       botao.textContent = "Atualizando...";
   
-      const resposta = await fetch(
-        `${API_URL}/orders/${encodeURIComponent(orderId)}/status`,
+      const resposta = await apiFetch(
+        `/orders/${encodeURIComponent(orderId)}/status`,
         {
+          auth: true,
           method: "PATCH",
           headers: {
             "Content-Type": "application/json"
@@ -326,7 +328,11 @@ async function carregarPedidos() {
 
     botaoAtualizar.disabled = true;
 
-    const resposta = await fetch(`${API_URL}/orders`);
+    const resposta = await apiFetch("/admin/orders", { auth: true });
+
+    if (resposta.status === 403) {
+      throw new Error("Acesso restrito a administradores.");
+    }
 
     if (!resposta.ok) {
       throw new Error("Não foi possível consultar os pedidos.");
@@ -384,8 +390,23 @@ async function carregarPedidos() {
   }
 }
 
-// Atualiza a listagem ao clicar no botão
-botaoAtualizar.addEventListener("click", carregarPedidos);
+// O painel exige login e o grupo "admin" do Cognito.
+// A API também confere o grupo, então esta checagem só melhora a mensagem.
+const usuario = await requireLogin();
 
-// Carrega os pedidos ao abrir a página
-carregarPedidos();
+if (usuario && !usuario.ehAdmin) {
+  botaoAtualizar.disabled = true;
+
+  listaPedidos.innerHTML = `
+    <div class="bg-[#f4efe6] dark:bg-stone-800 rounded-xl p-8 text-center">
+      <p class="text-sm font-semibold">Acesso restrito a administradores.</p>
+      <p class="text-xs mt-2">Entre com uma conta do grupo admin.</p>
+    </div>
+  `;
+} else if (usuario) {
+  // Atualiza a listagem ao clicar no botão
+  botaoAtualizar.addEventListener("click", carregarPedidos);
+
+  // Carrega os pedidos ao abrir a página
+  carregarPedidos();
+}

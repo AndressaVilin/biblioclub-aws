@@ -15,19 +15,69 @@ function responder(statusCode, dados) {
     statusCode,
     headers: {
       "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": "*",
+      ...cabecalhosCors(),
     },
     body: JSON.stringify(dados),
   };
 }
 
+// Dados do usuário autenticado. As claims vêm do token validado pelo
+// authorizer do Cognito no API Gateway.
+function obterUsuario(event) {
+  const claims = event.requestContext?.authorizer?.claims ?? {};
+
+  const grupos = String(claims["cognito:groups"] ?? "")
+    .replace(/[\[\]]/g, "")
+    .split(/[,\s]+/)
+    .filter(Boolean);
+
+  return {
+    userId: typeof claims.sub === "string" ? claims.sub : "",
+    email:
+      typeof claims.email === "string" ? claims.email.trim().toLowerCase() : "",
+    ehAdmin: grupos.includes("admin"),
+  };
+}
+
+// CORS: só as origens configuradas no CDK (ALLOWED_ORIGINS) recebem permissão.
+const ORIGENS_PERMITIDAS = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((origem) => origem.trim())
+  .filter(Boolean);
+
+let origemDaRequisicao = ORIGENS_PERMITIDAS[0] ?? "";
+
+function definirOrigem(event) {
+  const origem = event?.headers?.origin ?? event?.headers?.Origin ?? "";
+
+  origemDaRequisicao = ORIGENS_PERMITIDAS.includes(origem)
+    ? origem
+    : (ORIGENS_PERMITIDAS[0] ?? "");
+}
+
+function cabecalhosCors() {
+  return origemDaRequisicao
+    ? { "Access-Control-Allow-Origin": origemDaRequisicao, Vary: "Origin" }
+    : {};
+}
+
 export async function handler(event) {
+  definirOrigem(event);
+
   try {
     if (!ORDERS_TABLE) {
       console.error("Tabela de pedidos não configurada.");
 
       return responder(500, {
         message: "Configuração interna do servidor inválida.",
+      });
+    }
+
+    const usuario = obterUsuario(event);
+
+    if (!usuario.userId) {
+      return responder(401, {
+        message: "Usuário não autenticado.",
       });
     }
 
@@ -60,6 +110,13 @@ export async function handler(event) {
     }
 
     const pedido = resultado.Item;
+
+    // Cada cliente só acessa os próprios pedidos (admin acessa todos).
+    if (!usuario.ehAdmin && pedido.userId !== usuario.userId) {
+      return responder(404, {
+        message: "Pedido não encontrado.",
+      });
+    }
 
     // Retorna somente os dados necessários para o acompanhamento
     return responder(200, {

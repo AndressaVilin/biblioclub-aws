@@ -9,3 +9,6 @@ Thumbs.db
 
 *.log
 npm-debug.log*
+
+# Gerado pelo deploy do CDK (ou copiado de config.example.json em testes locais)
+src/config.json

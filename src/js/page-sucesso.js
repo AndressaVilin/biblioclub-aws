@@ -1,10 +1,12 @@
 
 import { updateCartBadge } from './modules/cart.js';
-
-const API_URL = "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod";
+import { apiFetch } from './modules/api-client.js';
+import { requireLogin } from './modules/auth.js';
 
 document.addEventListener("DOMContentLoaded", async () => {
   updateCartBadge();
+
+  if (!(await requireLogin())) return;
 
   const parametros = new URLSearchParams(window.location.search);
   const orderId = parametros.get("orderId");
@@ -58,8 +60,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   try {
     // 1. CONSULTA O PEDIDO NA AWS
-    const resposta = await fetch(
-      `${API_URL}/orders/${encodeURIComponent(orderId)}`
+    const resposta = await apiFetch(
+      `/orders/${encodeURIComponent(orderId)}`,
+      { auth: true }
     );
 
     const pedido = await resposta.json();

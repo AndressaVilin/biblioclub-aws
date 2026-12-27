@@ -6,7 +6,31 @@ const client = new DynamoDBClient({});
 
 const docClient = DynamoDBDocumentClient.from(client);
 
+// CORS: só as origens configuradas no CDK (ALLOWED_ORIGINS) recebem permissão.
+const ORIGENS_PERMITIDAS = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((origem) => origem.trim())
+  .filter(Boolean);
+
+let origemDaRequisicao = ORIGENS_PERMITIDAS[0] ?? "";
+
+function definirOrigem(event) {
+  const origem = event?.headers?.origin ?? event?.headers?.Origin ?? "";
+
+  origemDaRequisicao = ORIGENS_PERMITIDAS.includes(origem)
+    ? origem
+    : (ORIGENS_PERMITIDAS[0] ?? "");
+}
+
+function cabecalhosCors() {
+  return origemDaRequisicao
+    ? { "Access-Control-Allow-Origin": origemDaRequisicao, Vary: "Origin" }
+    : {};
+}
+
 export async function handler(event) {
+  definirOrigem(event);
+
   try {
     const tabela = process.env.PRODUCTS_TABLE;
 
@@ -30,7 +54,7 @@ export async function handler(event) {
       statusCode: 200,
       headers: {
         "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "*",
+        ...cabecalhosCors(),
       },
       body: JSON.stringify(produtos),
     };
@@ -41,7 +65,7 @@ export async function handler(event) {
       statusCode: 500,
       headers: {
         "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "*",
+        ...cabecalhosCors(),
       },
       body: JSON.stringify({
         message: "Erro interno ao consultar catálogo.",

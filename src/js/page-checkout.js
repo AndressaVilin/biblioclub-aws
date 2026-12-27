@@ -18,8 +18,18 @@ import {
   criarPedido
 } from "./modules/checkout-order.js";
 
+import { requireLogin, getUser } from "./modules/auth.js";
 
-document.addEventListener("DOMContentLoaded", () => {
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+  // O carrinho é livre, mas fechar a compra exige login. Sem login, o usuário
+  // vai para a página de login e volta para o checkout depois de entrar.
+  // Carrinho vazio não precisa de login: a página só mostra o aviso.
+  const temItens = getCart().length > 0;
+  const usuario = temItens ? await requireLogin() : getUser();
+
+  if (temItens && !usuario) return;
 
   // ==========================================
   // 1. ELEMENTOS PRINCIPAIS
@@ -61,6 +71,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   formCheckout.noValidate = true;
+
+  // O e-mail do pedido é o da conta e não pode ser alterado aqui.
+  const campoEmail = document.getElementById("email-cliente");
+  const campoNome = document.getElementById("nome-cliente");
+
+  if (campoEmail && usuario) {
+    campoEmail.value = usuario.email;
+    campoEmail.readOnly = true;
+  }
+
+  if (campoNome && usuario?.nome && usuario.nome !== usuario.email) {
+    campoNome.value = usuario.nome;
+  }
 
 
   // ==========================================
@@ -305,35 +328,6 @@ document.addEventListener("DOMContentLoaded", () => {
       ) {
         throw new Error(
           "A API não retornou um identificador válido para o pedido."
-        );
-      }
-
-      // Salva o identificador no histórico local.
-      try {
-        const chaveHistorico = "biblioclub_pedidos";
-
-        const pedidosSalvos = JSON.parse(
-          localStorage.getItem(chaveHistorico) || "[]"
-        );
-
-        if (!pedidosSalvos.includes(orderId)) {
-          pedidosSalvos.push(orderId);
-        }
-
-        localStorage.setItem(
-          chaveHistorico,
-          JSON.stringify(pedidosSalvos)
-        );
-
-        console.log(
-          "Histórico de pedidos atualizado:",
-          pedidosSalvos
-        );
-
-      } catch (erroHistorico) {
-        console.error(
-          "Não foi possível salvar o histórico local:",
-          erroHistorico
         );
       }
 

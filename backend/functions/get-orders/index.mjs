@@ -1,30 +1,63 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 
-import { DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, QueryCommand } from "@aws-sdk/lib-dynamodb";
 
-// Cliente do DynamoDB
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
-// Nome da tabela de pedidos
 const ORDERS_TABLE = process.env.ORDERS_TABLE;
 
-// Resposta padronizada
+// Índice secundário que agrupa os pedidos por usuário
+const USER_ORDERS_INDEX = "UserOrdersIndex";
+
 function responder(statusCode, dados) {
   return {
     statusCode,
     headers: {
       "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": "*",
+      ...cabecalhosCors(),
     },
     body: JSON.stringify(dados),
   };
 }
 
-// Handler da Lambda
-export async function handler() {
+// Dados do usuário autenticado. As claims vêm do token validado pelo
+// authorizer do Cognito no API Gateway.
+function obterUsuario(event) {
+  const claims = event.requestContext?.authorizer?.claims ?? {};
+
+  return {
+    userId: typeof claims.sub === "string" ? claims.sub : "",
+  };
+}
+
+// Lista somente os pedidos do usuário autenticado
+// CORS: só as origens configuradas no CDK (ALLOWED_ORIGINS) recebem permissão.
+const ORIGENS_PERMITIDAS = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((origem) => origem.trim())
+  .filter(Boolean);
+
+let origemDaRequisicao = ORIGENS_PERMITIDAS[0] ?? "";
+
+function definirOrigem(event) {
+  const origem = event?.headers?.origin ?? event?.headers?.Origin ?? "";
+
+  origemDaRequisicao = ORIGENS_PERMITIDAS.includes(origem)
+    ? origem
+    : (ORIGENS_PERMITIDAS[0] ?? "");
+}
+
+function cabecalhosCors() {
+  return origemDaRequisicao
+    ? { "Access-Control-Allow-Origin": origemDaRequisicao, Vary: "Origin" }
+    : {};
+}
+
+export async function handler(event) {
+  definirOrigem(event);
+
   try {
-    // 1. Verifica a configuração
     if (!ORDERS_TABLE) {
       console.error("Tabela de pedidos não configurada.");
 
@@ -33,14 +66,28 @@ export async function handler() {
       });
     }
 
-    // 2. Busca todos os pedidos, percorrendo as páginas
+    const usuario = obterUsuario(event);
+
+    if (!usuario.userId) {
+      return responder(401, {
+        message: "Usuário não autenticado.",
+      });
+    }
+
     const pedidos = [];
     let ultimaChave;
 
     do {
       const resultado = await docClient.send(
-        new ScanCommand({
+        new QueryCommand({
           TableName: ORDERS_TABLE,
+          IndexName: USER_ORDERS_INDEX,
+          KeyConditionExpression: "userId = :userId",
+          ExpressionAttributeValues: {
+            ":userId": usuario.userId,
+          },
+          // Pedidos mais recentes primeiro
+          ScanIndexForward: false,
           ExclusiveStartKey: ultimaChave,
         })
       );
@@ -50,8 +97,23 @@ export async function handler() {
       ultimaChave = resultado.LastEvaluatedKey;
     } while (ultimaChave);
 
-    // 3. Retorna os pedidos
-    return responder(200, pedidos);
+    // Mesmo formato usado pelo acompanhamento de pedidos
+    return responder(
+      200,
+      pedidos.map((pedido) => ({
+        orderId: pedido.orderId,
+        dataCriacao: pedido.dataCriacao,
+        status: pedido.status,
+        preparacaoStatus: pedido.preparacaoStatus ?? "AGUARDANDO_ATUALIZACAO",
+        formaPagamento: pedido.formaPagamento,
+        itens: pedido.itens,
+        resumo: {
+          subtotal: pedido.subtotalCentavos / 100,
+          frete: pedido.freteCentavos / 100,
+          total: pedido.totalCentavos / 100,
+        },
+      }))
+    );
   } catch (erro) {
     console.error("Erro ao buscar pedidos:", erro);
 

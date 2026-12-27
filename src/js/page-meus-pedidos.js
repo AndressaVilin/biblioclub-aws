@@ -1,7 +1,7 @@
 
 import { updateCartBadge } from './modules/cart.js';
-
-const API_URL = "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod";
+import { apiFetch } from './modules/api-client.js';
+import { requireLogin } from './modules/auth.js';
 
 // Aguarda o carregamento do HTML.
 document.addEventListener("DOMContentLoaded", async () => {
@@ -9,19 +9,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Atualiza a quantidade exibida na bolinha do carrinho.
   updateCartBadge();
 
+  if (!(await requireLogin())) return;
+
   const listaPedidos = document.getElementById("lista-pedidos");
   const mensagemPedidos = document.getElementById("mensagem-pedidos");
   const contadorPedidos = document.getElementById("contador-pedidos");
 
-  // Recupera os identificadores salvos no navegador.
-  const pedidosSalvos = JSON.parse(
-    localStorage.getItem("biblioclub_pedidos") || "[]"
-  );
-
   // Consulta o catálogo de produtos.
   async function buscarProdutos() {
     try {
-      const resposta = await fetch(`${API_URL}/products`);
+      const resposta = await apiFetch("/products");
 
       if (!resposta.ok) {
         throw new Error(`Erro HTTP: ${resposta.status}`);
@@ -49,23 +46,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  // Consulta os dados de um pedido na API.
-  async function buscarPedido(orderId) {
-    try {
-      const resposta = await fetch(
-        `${API_URL}/orders/${orderId}/tracking`
-      );
+  // Consulta os pedidos do usuário logado (a API só devolve os dele).
+  async function buscarPedidos() {
+    const resposta = await apiFetch("/orders", { auth: true });
 
-      if (!resposta.ok) {
-        throw new Error(`Erro HTTP: ${resposta.status}`);
-      }
-
-      return await resposta.json();
-
-    } catch (erro) {
-      console.error(`Erro ao buscar pedido ${orderId}:`, erro);
-      return null;
+    if (!resposta.ok) {
+      throw new Error(`Erro HTTP: ${resposta.status}`);
     }
+
+    const dados = await resposta.json();
+
+    return Array.isArray(dados) ? dados : [];
   }
 
   // Cria a área visual de cada livro.
@@ -194,17 +185,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     return card;
   }
 
-  // Atualiza a quantidade de pedidos.
-  contadorPedidos.textContent =
-    `${pedidosSalvos.length} pedido(s)`;
+  mensagemPedidos.textContent = "Carregando seus pedidos...";
 
-  if (pedidosSalvos.length === 0) {
+  let pedidos;
+
+  try {
+    pedidos = await buscarPedidos();
+  } catch (erro) {
+    console.error("Erro ao buscar pedidos:", erro);
+
+    mensagemPedidos.textContent =
+      "Não foi possível carregar seus pedidos. Tente novamente.";
+    return;
+  }
+
+  contadorPedidos.textContent = `${pedidos.length} pedido(s)`;
+
+  if (pedidos.length === 0) {
     mensagemPedidos.textContent =
       "Você ainda não realizou nenhum pedido.";
     return;
   }
-
-  mensagemPedidos.textContent = "Carregando seus pedidos...";
 
   // Busca o catálogo uma única vez.
   const produtos = await buscarProdutos();
@@ -216,21 +217,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   mensagemPedidos.textContent = "";
 
-  // Busca e exibe cada pedido.
-  for (const orderId of pedidosSalvos) {
-    const pedido = await buscarPedido(orderId);
-
-    if (!pedido) {
-      continue;
-    }
-
-    const card = criarCartaoPedido(pedido, catalogo);
-    listaPedidos.appendChild(card);
-  }
-
-  if (listaPedidos.children.length === 0) {
-    mensagemPedidos.textContent =
-      "Não foi possível carregar seus pedidos. Tente novamente.";
+  for (const pedido of pedidos) {
+    listaPedidos.appendChild(criarCartaoPedido(pedido, catalogo));
   }
 
 });

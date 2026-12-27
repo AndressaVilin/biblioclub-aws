@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>BiblioClub | Entrar</title>
+  <meta name="description" content="Entre ou crie sua conta na BiblioClub.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js" defer></script>
+
+  <script type="module" src="js/theme.js"></script>
+  <script type="module" src="js/auth-ui.js"></script>
+
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            earth: {
+              bg: '#fdfbf7',
+              card: '#f4efe6',
+              brown: '#4a3b32',
+              green: '#556b2f',
+              rose: '#d98880',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-[#fdfbf7] dark:bg-stone-900 text-[#4a3b32] dark:text-[#f5f5f4] min-h-screen flex flex-col font-sans antialiased selection:bg-[#d98880] selection:text-white transition-colors duration-300">
+
+  <!-- CABEÇALHO -->
+  <header class="border-b border-[#4a3b32]/20 dark:border-white/10 bg-[#fdfbf7]/95 dark:bg-stone-900/95 backdrop-blur-md sticky top-0 z-40 transition-all duration-300">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+
+      <div class="flex items-center gap-8">
+
+        <a href="index.html"
+          class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 text-[#4a3b32] dark:text-[#f5f5f4] hover:opacity-80 transition shrink-0"
+          aria-label="BiblioClub - Página Inicial">
+
+          <iconify-icon icon="lucide:book-open"
+            class="text-[#556b2f] dark:text-[#8a9a5b] text-xl sm:text-2xl"
+            aria-hidden="true">
+          </iconify-icon>
+
+          <span>
+            <span class="text-[#556b2f] dark:text-[#8a9a5b]">Biblio</span>Club
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium" aria-label="Navegação Principal">
+
+          <a href="index.html"
+            class="hover:text-[#556b2f] dark:hover:text-[#8a9a5b] dark:text-[#f5f5f4] transition-colors">
+            Loja
+          </a>
+
+          <a href="meus-pedidos.html"
+            class="hover:text-[#556b2f] dark:hover:text-[#8a9a5b] dark:text-[#f5f5f4] transition-colors whitespace-nowrap">
+            Meus pedidos
+          </a>
+
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+
+        <button id="btn-theme"
+          aria-label="Alternar entre modo claro e escuro"
+          class="btn-theme-toggle p-2.5 rounded-lg border border-[#4a3b32]/20 dark:border-white/20 hover:bg-[#556b2f]/10 text-[#4a3b32] dark:text-[#f5f5f4] transition-all flex items-center justify-center cursor-pointer">
+
+          <iconify-icon icon="lucide:moon" class="icon-theme text-lg" aria-hidden="true"></iconify-icon>
+        </button>
+
+        <a href="carrinho.html"
+          id="btn-carrinho"
+          aria-label="Ir para o carrinho de compras"
+          class="px-3 py-2 rounded-lg border border-[#4a3b32]/20 dark:border-white/20 hover:bg-[#556b2f]/10 text-[#4a3b32] dark:text-[#f5f5f4] flex items-center gap-2 transition-all text-sm">
+
+          <iconify-icon icon="lucide:shopping-bag" class="text-lg" aria-hidden="true"></iconify-icon>
+
+          <span class="text-xs font-medium hidden sm:inline">Carrinho</span>
+
+          <span class="qtd-carrinho-val text-xs bg-[#d98880] text-white font-bold px-1.5 py-0.5 rounded-full" aria-label="0 itens no carrinho">0</span>
+        </a>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="max-w-md mx-auto px-4 sm:px-6 py-10 sm:py-14 flex-grow w-full">
+
+    <!-- Aviso do motivo do login (preenchido pelo script) -->
+    <section id="contexto" hidden class="mb-6 rounded-2xl border border-[#556b2f]/30 bg-[#556b2f]/10 dark:bg-[#8a9a5b]/10 p-5">
+      <div class="flex items-start gap-3">
+        <iconify-icon icon="lucide:lock-keyhole" class="text-2xl text-[#556b2f] dark:text-[#8a9a5b] shrink-0 mt-0.5" aria-hidden="true"></iconify-icon>
+        <div>
+          <h1 id="contexto-titulo" class="text-base font-extrabold"></h1>
+          <p id="contexto-texto" class="text-sm mt-1"></p>
+          <p id="contexto-carrinho" hidden class="text-xs font-mono mt-3 text-[#4a3b32]/80 dark:text-[#f5f5f4]/80"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="bg-[#f4efe6] dark:bg-stone-800 rounded-3xl p-6 sm:p-8 border border-[#4a3b32]/15 dark:border-white/10 shadow-lg">
+
+      <h2 id="titulo-pagina" class="sr-only">Acesso à conta</h2>
+
+      <!-- Abas -->
+      <div id="abas" role="tablist" aria-label="Acesso à conta" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#4a3b32]/10 dark:bg-white/10 mb-6 text-sm font-bold">
+        <button type="button" role="tab" id="aba-entrar" aria-controls="vista-entrar" class="aba py-2 rounded-lg transition cursor-pointer">Entrar</button>
+        <button type="button" role="tab" id="aba-cadastro" aria-controls="vista-cadastro" class="aba py-2 rounded-lg transition cursor-pointer">Criar conta</button>
+      </div>
+
+      <!-- Mensagens -->
+      <p id="msg-ok" role="status" hidden class="mb-4 text-xs font-semibold rounded-lg px-3 py-2 bg-[#556b2f]/15 text-[#3f5122] dark:text-[#c4d19b]"></p>
+      <p id="msg-erro" role="alert" hidden class="mb-4 text-xs font-semibold rounded-lg px-3 py-2 bg-[#d98880]/20 text-[#8e2f26] dark:text-[#f1b2ab]"></p>
+
+      <!-- ENTRAR -->
+      <form id="vista-entrar" data-vista novalidate class="space-y-4">
+        <div>
+            <label for="entrar-email" class="block text-xs font-semibold mb-1.5">E-mail</label>
+            <input id="entrar-email" name="entrar-email" type="email" autocomplete="email" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" >
+          </div>
+        <div>
+            <label for="entrar-senha" class="block text-xs font-semibold mb-1.5">Senha</label>
+            <input id="entrar-senha" name="entrar-senha" type="password" autocomplete="current-password" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" >
+          </div>
+        <div class="text-right -mt-2">
+          <button type="button" id="ir-esqueci" class="text-xs font-semibold text-[#556b2f] dark:text-[#8a9a5b] underline underline-offset-2 hover:opacity-80 cursor-pointer">Esqueci minha senha</button>
+        </div>
+        <button type="submit" class="w-full bg-[#556b2f] hover:bg-[#4a3b32] text-white text-sm font-bold py-3 px-4 rounded-xl transition shadow-md disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">Entrar</button>
+        <p class="text-xs text-center">Ainda não tem conta? <button type="button" data-ir="cadastro" class="text-xs font-semibold text-[#556b2f] dark:text-[#8a9a5b] underline underline-offset-2 hover:opacity-80 cursor-pointer">Criar conta</button></p>
+      </form>
+
+      <!-- CRIAR CONTA -->
+      <form id="vista-cadastro" data-vista hidden novalidate class="space-y-4">
+        <div>
+            <label for="cad-nome" class="block text-xs font-semibold mb-1.5">Nome completo</label>
+            <input id="cad-nome" name="cad-nome" type="text" autocomplete="name" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" maxlength="100">
+          </div>
+        <div>
+            <label for="cad-email" class="block text-xs font-semibold mb-1.5">E-mail</label>
+            <input id="cad-email" name="cad-email" type="email" autocomplete="email" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" >
+          </div>
+        <div>
+            <label for="cad-senha" class="block text-xs font-semibold mb-1.5">Senha</label>
+            <input id="cad-senha" name="cad-senha" type="password" autocomplete="new-password" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" >
+          </div>
+        <p class="text-[11px] -mt-2 text-[#4a3b32]/70 dark:text-[#f5f5f4]/70">Mínimo de 8 caracteres, com letra maiúscula, minúscula e número.</p>
+        <div>
+            <label for="cad-senha2" class="block text-xs font-semibold mb-1.5">Repita a senha</label>
+            <input id="cad-senha2" name="cad-senha2" type="password" autocomplete="new-password" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" >
+          </div>
+        <button type="submit" class="w-full bg-[#556b2f] hover:bg-[#4a3b32] text-white text-sm font-bold py-3 px-4 rounded-xl transition shadow-md disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">Criar conta</button>
+        <p class="text-xs text-center">Já tem conta? <button type="button" data-ir="entrar" class="text-xs font-semibold text-[#556b2f] dark:text-[#8a9a5b] underline underline-offset-2 hover:opacity-80 cursor-pointer">Entrar</button></p>
+      </form>
+
+      <!-- CONFIRMAR E-MAIL -->
+      <form id="vista-confirmar" data-vista hidden novalidate class="space-y-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Confirme seu e-mail</h3>
+          <p id="confirmar-texto" class="text-sm mt-1"></p>
+        </div>
+        <div>
+            <label for="conf-codigo" class="block text-xs font-semibold mb-1.5">Código de confirmação</label>
+            <input id="conf-codigo" name="conf-codigo" type="text" autocomplete="one-time-code" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" inputmode="numeric" maxlength="10">
+          </div>
+        <button type="submit" class="w-full bg-[#556b2f] hover:bg-[#4a3b32] text-white text-sm font-bold py-3 px-4 rounded-xl transition shadow-md disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">Confirmar e continuar</button>
+        <p class="text-xs text-center">
+          <button type="button" id="reenviar" class="text-xs font-semibold text-[#556b2f] dark:text-[#8a9a5b] underline underline-offset-2 hover:opacity-80 cursor-pointer">Enviar um novo código</button>
+          ·
+          <button type="button" data-ir="entrar" class="text-xs font-semibold text-[#556b2f] dark:text-[#8a9a5b] underline underline-offset-2 hover:opacity-80 cursor-pointer">Voltar</button>
+        </p>
+      </form>
+
+      <!-- ESQUECI A SENHA -->
+      <form id="vista-esqueci" data-vista hidden novalidate class="space-y-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Recuperar senha</h3>
+          <p class="text-sm mt-1">Informe o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.</p>
+        </div>
+        <div>
+            <label for="esq-email" class="block text-xs font-semibold mb-1.5">E-mail</label>
+            <input id="esq-email" name="esq-email" type="email" autocomplete="email" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" >
+          </div>
+        <button type="submit" class="w-full bg-[#556b2f] hover:bg-[#4a3b32] text-white text-sm font-bold py-3 px-4 rounded-xl transition shadow-md disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">Enviar código</button>
+        <p class="text-xs text-center"><button type="button" data-ir="entrar" class="text-xs font-semibold text-[#556b2f] dark:text-[#8a9a5b] underline underline-offset-2 hover:opacity-80 cursor-pointer">Voltar para entrar</button></p>
+      </form>
+
+      <!-- NOVA SENHA -->
+      <form id="vista-redefinir" data-vista hidden novalidate class="space-y-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Criar nova senha</h3>
+          <p id="redefinir-texto" class="text-sm mt-1"></p>
+        </div>
+        <div>
+            <label for="red-codigo" class="block text-xs font-semibold mb-1.5">Código recebido por e-mail</label>
+            <input id="red-codigo" name="red-codigo" type="text" autocomplete="one-time-code" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" inputmode="numeric" maxlength="10">
+          </div>
+        <div>
+            <label for="red-senha" class="block text-xs font-semibold mb-1.5">Nova senha</label>
+            <input id="red-senha" name="red-senha" type="password" autocomplete="new-password" required class="w-full px-4 py-2.5 rounded-lg border border-[#4a3b32]/25 dark:border-white/20 bg-white dark:bg-stone-900 text-sm text-[#4a3b32] dark:text-[#f5f5f4] placeholder:text-[#4a3b32]/40 dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#556b2f]" >
+          </div>
+        <p class="text-[11px] -mt-2 text-[#4a3b32]/70 dark:text-[#f5f5f4]/70">Mínimo de 8 caracteres, com letra maiúscula, minúscula e número.</p>
+        <button type="submit" class="w-full bg-[#556b2f] hover:bg-[#4a3b32] text-white text-sm font-bold py-3 px-4 rounded-xl transition shadow-md disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">Salvar nova senha</button>
+        <p class="text-xs text-center"><button type="button" data-ir="entrar" class="text-xs font-semibold text-[#556b2f] dark:text-[#8a9a5b] underline underline-offset-2 hover:opacity-80 cursor-pointer">Voltar para entrar</button></p>
+      </form>
+
+    </div>
+
+    <p class="text-center text-xs mt-6">
+      <a href="index.html" class="text-xs font-semibold text-[#556b2f] dark:text-[#8a9a5b] underline underline-offset-2 hover:opacity-80 cursor-pointer">Continuar navegando sem entrar</a>
+    </p>
+
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="border-t border-[#4a3b32]/20 dark:border-white/10 py-6 text-center text-xs text-[#4a3b32]/80 dark:text-[#f5f5f4]/80">
+    <p>© 2026 BiblioClub — Desafio Commerce serverless na AWS</p>
+  </footer>
+
+  <style>
+    .aba[aria-selected="true"] { background: #556b2f; color: #fff; }
+  </style>
+
+  <script type="module" src="js/page-login.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "apiUrl": "https://SEU-API-ID.execute-api.us-east-1.amazonaws.com/prod",
+  "region": "us-east-1",
+  "clientId": "ID-DO-APP-CLIENT-DO-COGNITO"
+}
