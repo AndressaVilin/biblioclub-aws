@@ -1,0 +1,43 @@
+{
+  "ucp": {
+    "version": "2026-04-08",
+    "services": {
+      "dev.ucp.shopping": [
+        {
+          "version": "2026-04-08",
+          "spec": "https://ucp.dev/2026-04-08/specification/overview",
+          "transport": "rest",
+          "endpoint": "https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod",
+          "schema": "https://ucp.dev/2026-04-08/services/shopping/rest.openapi.json"
+        }
+      ]
+    },
+    "capabilities": {}
+  },
+  "biblioclub_endpoints": [
+    {
+      "method": "GET",
+      "path": "/products",
+      "auth": false,
+      "descricao": "Catálogo"
+    },
+    {
+      "method": "GET",
+      "path": "/search?q=",
+      "auth": false,
+      "descricao": "Busca semântica"
+    },
+    {
+      "method": "POST",
+      "path": "/orders",
+      "auth": true,
+      "descricao": "Criar pedido"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/{orderId}",
+      "auth": true,
+      "descricao": "Consultar pedido"
+    }
+  ]
+}

@@ -78,7 +78,7 @@
         <div class="relative w-2/3 bg-white dark:bg-stone-800 flex items-center">
           <label for="input-busca" class="sr-only">Buscar título ou autor</label>
           <iconify-icon icon="lucide:search" class="absolute left-3 text-[#4a3b32]/60 dark:text-white/60 text-base" aria-hidden="true"></iconify-icon>
-          <input type="text" id="input-busca" placeholder="Buscar título ou autor..." class="w-full pl-9 pr-3 py-1.5 bg-transparent text-xs sm:text-sm text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none">
+          <input type="text" id="input-busca" placeholder="Título, autor ou assunto..." class="w-full pl-9 pr-3 py-1.5 bg-transparent text-xs sm:text-sm text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none">
         </div>
 
         <button id="btn-toggle-categorias" aria-label="Abrir opções de categorias" aria-expanded="false" class="w-1/3 bg-[#556b2f] hover:bg-[#556b2f]/90 text-white font-medium py-1.5 px-3 flex items-center justify-between text-xs sm:text-sm transition-all cursor-pointer">
@@ -123,7 +123,7 @@
       <div class="relative w-full bg-white dark:bg-stone-800 flex items-center">
         <label for="input-busca-mobile" class="sr-only">Buscar título ou autor</label>
         <iconify-icon icon="lucide:search" class="absolute left-3 text-[#4a3b32]/60 dark:text-white/60 text-base" aria-hidden="true"></iconify-icon>
-        <input type="text" id="input-busca-mobile" placeholder="Buscar título ou autor..." class="w-full pl-9 pr-3 py-2 bg-transparent text-xs text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none">
+        <input type="text" id="input-busca-mobile" placeholder="Título, autor ou assunto..." class="w-full pl-9 pr-3 py-2 bg-transparent text-xs text-[#4a3b32] dark:text-[#f5f5f4] focus:outline-none">
       </div>
     </div>
 
@@ -182,8 +182,10 @@
 
   <footer class="border-t border-[#4a3b32]/20 dark:border-white/10 py-6 text-center text-xs text-[#4a3b32]/80 dark:text-[#f5f5f4]/80">
     <p>© 2026 BiblioClub — Desafio Commerce serverless na AWS</p>
+    <p class="mt-1"><a href="livros/index.html" class="underline">Catálogo completo</a></p>
   </footer>
 
   <script type="module" src="js/page-index.js"></script>
+  <script type="module" src="js/chat.js"></script>
 </body>
 </html>

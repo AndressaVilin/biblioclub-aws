@@ -1,0 +1,26 @@
+# Busca e assistentes que respondem ao usuário: liberados
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: *
+Disallow: /carrinho.html
+Disallow: /checkout.html
+Disallow: /sucesso.html
+Disallow: /login.html
+Disallow: /meus-pedidos.html
+Disallow: /acompanhamento.html
+Allow: /
+
+# Coleta para treino de modelos: bloqueada
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://d3p8f1ga981xrd.cloudfront.net/sitemap.xml

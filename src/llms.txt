@@ -1,0 +1,31 @@
+# BiblioClub
+
+> Livraria online. Preços em reais (BRL). Frete grátis a partir de R$ 150,00; abaixo disso, R$ 15,00. Projeto de estudo: o pagamento é demonstrativo.
+
+## Catálogo
+
+- [Breves Respostas para Grandes Questões](https://d3p8f1ga981xrd.cloudfront.net/livros/18.html): Stephen Hawking, R$ 45,00
+- [Drácula](https://d3p8f1ga981xrd.cloudfront.net/livros/16.html): Bram Stoker, R$ 44,90
+- [Dom Casmurro](https://d3p8f1ga981xrd.cloudfront.net/livros/2.html): Machado de Assis, R$ 44,90
+- [Fahrenheit 451](https://d3p8f1ga981xrd.cloudfront.net/livros/13.html): Ray Bradbury, R$ 37,90
+- [Crime e Castigo](https://d3p8f1ga981xrd.cloudfront.net/livros/8.html): Fiódor Dostoiévski, R$ 54,90
+- [Jane Eyre](https://d3p8f1ga981xrd.cloudfront.net/livros/9.html): Charlotte Brontë, R$ 46,90
+- [1984](https://d3p8f1ga981xrd.cloudfront.net/livros/1.html): George Orwell, R$ 39,90
+- [Sapiens: Uma Breve História da Humanidade](https://d3p8f1ga981xrd.cloudfront.net/livros/6.html): Yuval Noah Harari, R$ 59,90
+- [O Hobbit](https://d3p8f1ga981xrd.cloudfront.net/livros/5.html): J.R.R. Tolkien, R$ 49,90
+- [O Iluminado](https://d3p8f1ga981xrd.cloudfront.net/livros/4.html): Stephen King, R$ 49,90
+- [A Revolução dos Bichos](https://d3p8f1ga981xrd.cloudfront.net/livros/19.html): George Orwell, R$ 34,90
+- [Admirável Mundo Novo](https://d3p8f1ga981xrd.cloudfront.net/livros/7.html): Aldous Huxley, R$ 39,90
+- [O Senhor dos Anéis: A Sociedade do Anel](https://d3p8f1ga981xrd.cloudfront.net/livros/11.html): J.R.R. Tolkien, R$ 59,90
+- [Orgulho e Preconceito](https://d3p8f1ga981xrd.cloudfront.net/livros/3.html): Jane Austen, R$ 42,90
+- [O Pequeno Príncipe](https://d3p8f1ga981xrd.cloudfront.net/livros/20.html): Antoine de Saint-Exupéry, R$ 29,90
+- [Educada](https://d3p8f1ga981xrd.cloudfront.net/livros/12.html): Tara Westover, R$ 49,90
+- [Harry Potter e a Pedra Filosofal](https://d3p8f1ga981xrd.cloudfront.net/livros/17.html): J.K. Rowling, R$ 49,90
+- [It: A Coisa](https://d3p8f1ga981xrd.cloudfront.net/livros/10.html): Stephen King, R$ 69,90
+- [O Morro dos Ventos Uivantes](https://d3p8f1ga981xrd.cloudfront.net/livros/15.html): Emily Brontë, R$ 41,90
+- [A Metamorfose](https://d3p8f1ga981xrd.cloudfront.net/livros/14.html): Franz Kafka, R$ 29,90
+
+## Dados
+
+- [Catálogo em JSON](https://1d3d82zwb9.execute-api.us-east-1.amazonaws.com/prod/products)
+- [Perfil UCP](https://d3p8f1ga981xrd.cloudfront.net/.well-known/ucp)

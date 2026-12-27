@@ -65,6 +65,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         </p>
       </div>
 
+      <p id="temas-livro" class="text-xs sm:text-sm font-medium"></p>
+
       <!-- Ações: Quantidade + Comprar -->
       <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div class="flex items-center justify-center border border-[#4a3b32]/20 dark:border-white/20 bg-white dark:bg-stone-900 rounded-xl overflow-hidden shrink-0">
@@ -84,6 +86,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
     </div>
   `;
+
+  // textContent: texto gerado por IA nunca é interpretado como HTML
+  const temas = produto.enriquecimento?.temas || [];
+  if (temas.length) {
+    document.getElementById('temas-livro').textContent = `Temas: ${temas.join(', ')}`;
+  }
 
   let quantidade = 1;
   const valQtdEl = document.getElementById('val-qtd');

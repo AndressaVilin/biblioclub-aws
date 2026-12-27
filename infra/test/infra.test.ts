@@ -83,14 +83,15 @@ describe('Proteção das rotas', () => {
     const publicos = metodos.filter(
       (m: any) => m.HttpMethod === 'GET' && m.AuthorizationType === 'NONE'
     );
-    expect(publicos).toHaveLength(1);
+    // /products e /search
+    expect(publicos).toHaveLength(2);
   });
 
   test('todas as demais rotas exigem token, exceto OPTIONS (CORS)', () => {
     const semToken = metodos.filter(
       (m: any) => m.AuthorizationType === 'NONE' && m.HttpMethod !== 'OPTIONS'
     );
-    expect(semToken).toHaveLength(1);
+    expect(semToken).toHaveLength(2);
     expect(exigeLogin('POST', /orders/)).toBe(true);
     expect(exigeLogin('PATCH', /status/)).toBe(true);
   });
@@ -153,6 +154,8 @@ describe('CORS restrito ao site', () => {
     'BiblioclubAdminGetOrders',
     'BiblioclubGetOrderTracking',
     'BiblioclubUpdateOrderStatus',
+    'BiblioclubSearch',
+    'BiblioclubChat',
   ];
 
   test.each(nomesHttp)('%s recebe ALLOWED_ORIGINS com o domínio do CloudFront', (nome) => {
@@ -209,10 +212,10 @@ describe('Alarmes e orçamento', () => {
       template.findResources('AWS::CloudWatch::Alarm')
     ).map((a: any) => a.Properties);
 
-    expect(alarmes.filter((a: any) => a.MetricName === 'Errors')).toHaveLength(9);
+    expect(alarmes.filter((a: any) => a.MetricName === 'Errors')).toHaveLength(11);
     expect(alarmes.filter((a: any) => a.MetricName === 'IteratorAge')).toHaveLength(1);
     expect(alarmes.filter((a: any) => a.MetricName === '5XXError')).toHaveLength(1);
-    expect(alarmes).toHaveLength(13);
+    expect(alarmes).toHaveLength(15);
     alarmes.forEach((a: any) => expect(a.AlarmActions).toHaveLength(1));
   });
 

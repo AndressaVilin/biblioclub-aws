@@ -1,0 +1,223 @@
+
+[
+  {
+    "id": "18",
+    "titulo": "Breves Respostas para Grandes Questões",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["física", "cosmologia", "filosofia da ciência", "teoria do universo", "inteligência artificial"],
+      "palavrasChave": ["Stephen Hawking", "teoria de tudo", "buracos negros", "origem do universo", "teoria da relatividade", "questões universais", "futuro da humanidade"],
+      "publicoIndicado": "leitores interessados em ciência, física e filosofia",
+      "descricaoCurta": "O renomado físico Stephen Hawking explora os mistérios mais profundos do universo e da existência humana com respostas acessíveis."
+    }
+  },
+  {
+    "id": "16",
+    "titulo": "Drácula",
+    "enriquecimento": {
+      "origemAutor": "Irlanda",
+      "temas": ["terror", "vampiros", "Transilvânia", "Londres", "mitologia"],
+      "palavrasChave": ["vampiro", "Drácula", "terror clássico", "Transilvânia", "Londres vitoriana", "literatura gótica", "Bram Stoker"],
+      "publicoIndicado": "leitores de ficção clássica e terror",
+      "descricaoCurta": "Por meio de cartas, diários e outros registros, a história revela o terror causado pelo vampiro Conde Drácula na Transilvânia e em Londres."
+    }
+  },
+  {
+    "id": "2",
+    "titulo": "Dom Casmurro",
+    "enriquecimento": {
+      "origemAutor": "Brasil",
+      "temas": ["romance", "psicologia", "ciúme", "memória", "relacionamentos"],
+      "palavrasChave": ["Machado de Assis", "clássicos brasileiros", "romance do século XIX", "Capitu", "Bentinho", "incerteza", "suposta traição"],
+      "publicoIndicado": "leitores adultos e estudantes de literatura",
+      "descricaoCurta": "Bentinho relembra sua vida e questiona a fidelidade de Capitu, revelando dúvidas, ciúmes e incertezas sobre seu relacionamento."
+    }
+  },
+  {
+    "id": "13",
+    "titulo": "Fahrenheit 451",
+    "enriquecimento": {
+      "origemAutor": "Estados Unidos",
+      "temas": ["distopia", "censura", "livros", "futuro", "sociedade"],
+      "palavrasChave": ["livros proibidos", "futuro distópico", "censura", "queima de livros", "sociedade controlada"],
+      "publicoIndicado": "adultos e jovens",
+      "descricaoCurta": "Em um futuro distópico, os bombeiros têm a função de queimar livros para impedir o pensamento crítico e controlar a sociedade."
+    }
+  },
+  {
+    "id": "8",
+    "titulo": "Crime e Castigo",
+    "enriquecimento": {
+      "origemAutor": "Rússia",
+      "temas": ["filosofia", "psicologia", "crime", "redenção", "sociedade"],
+      "palavrasChave": ["Fiódor Dostoiévski", "clássicos russos", "literatura russa", "existencialismo", "culpa", "moralidade", "consequências dos atos"],
+      "publicoIndicado": "leitores adultos interessados em literatura clássica e análise psicológica",
+      "descricaoCurta": "Um estudante comete um crime e passa a enfrentar as consequências psicológicas e morais de seu ato em São Petersburgo."
+    }
+  },
+  {
+    "id": "9",
+    "titulo": "Jane Eyre",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["romance", "autodescoberta", "desigualdade social", "família", "trauma emocional"],
+      "palavrasChave": ["literatura clássica", "heroína forte", "orfandade", "independência", "mistério", "relacionamento complicado"],
+      "publicoIndicado": "adultos e jovens a partir de 14 anos",
+      "descricaoCurta": "Uma jovem órfã enfrenta dificuldades, segredos e desafios enquanto busca independência, dignidade e amor verdadeiro."
+    }
+  },
+  {
+    "id": "1",
+    "titulo": "1984",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["distopia", "totalitarismo", "vigilância", "liberdade", "resistência"],
+      "palavrasChave": ["George Orwell", "distopia", "Big Brother", "vigilância estatal", "totalitarismo", "resistência", "futuro sombrio"],
+      "publicoIndicado": "adultos e jovens adultos",
+      "descricaoCurta": "Um homem luta para preservar sua liberdade e encontrar a verdade em uma sociedade dominada por um regime totalitário e vigilante."
+    }
+  },
+  {
+    "id": "6",
+    "titulo": "Sapiens: Uma Breve História da Humanidade",
+    "enriquecimento": {
+      "origemAutor": "Israel",
+      "temas": ["evolução humana", "história", "sociedade", "cultura", "civilização"],
+      "palavrasChave": ["história da humanidade", "desenvolvimento humano", "cultura", "sociedade", "evolução", "civilização", "pensamento histórico"],
+      "publicoIndicado": "leitores interessados em história, ciência e filosofia",
+      "descricaoCurta": "Uma análise sobre a evolução da espécie humana e como os seres humanos desenvolveram culturas, sociedades e civilizações ao longo da história."
+    }
+  },
+  {
+    "id": "5",
+    "titulo": "O Hobbit",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["fantasia épica", "aventura", "heroísmo", "mitologia", "magia"],
+      "palavrasChave": ["J.R.R. Tolkien", "Bilbo Bolseiro", "Montanha Solitária", "Smaug", "fantasia clássica", "Terra-média", "anões"],
+      "publicoIndicado": "leitores de todas as idades que gostam de fantasia e aventuras épicas",
+      "descricaoCurta": "Bilbo Bolseiro, um hobbit pacato, embarca em uma jornada com um grupo de anões para recuperar seu reino e tesouro, tomado pelo dragão Smaug."
+    }
+  },
+  {
+    "id": "4",
+    "titulo": "O Iluminado",
+    "enriquecimento": {
+      "origemAutor": "Estados Unidos",
+      "temas": ["terror", "psicologia", "isolamento", "ficção", "sobrenatural"],
+      "palavrasChave": ["hotel isolado", "terror psicológico", "assombração", "Stephen King", "mistério", "loucura", "isolamento"],
+      "publicoIndicado": "adultos e jovens adultos",
+      "descricaoCurta": "Um escritor aceita trabalhar como zelador de inverno em um hotel isolado, onde forças sobrenaturais ameaçam sua sanidade e a segurança de sua família."
+    }
+  },
+  {
+    "id": "19",
+    "titulo": "A Revolução dos Bichos",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["revolução", "totalitarismo", "fábula", "sociedade", "política"],
+      "palavrasChave": ["fábula política", "revolução animal", "George Orwell", "totalitarismo", "granja", "sátira", "crítica social"],
+      "publicoIndicado": "adultos e jovens a partir de 14 anos",
+      "descricaoCurta": "Uma revolução em uma granja, liderada pelos animais, transforma a sociedade local e revela como o poder pode gerar corrupção e desigualdade."
+    }
+  },
+  {
+    "id": "7",
+    "titulo": "Admirável Mundo Novo",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["ficção científica", "distopia", "controle social", "engenharia genética", "condicionamento humano"],
+      "palavrasChave": ["distopia", "futuro", "engenharia genética", "controle social", "condicionamento humano", "sociedade", "Aldous Huxley"],
+      "publicoIndicado": "adultos e jovens adultos interessados em literatura distópica e crítica social",
+      "descricaoCurta": "Uma sociedade futurista é organizada por meio do controle tecnológico, da manipulação genética e do condicionamento humano, questionando a liberdade individual."
+    }
+  },
+  {
+    "id": "11",
+    "titulo": "O Senhor dos Anéis: A Sociedade do Anel",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["fantasia épica", "heroísmo", "amizade", "destino", "magia"],
+      "palavrasChave": ["Terra-média", "Um Anel", "Sauron", "hobbits", "Mordor", "magos", "guerra", "destruição"],
+      "publicoIndicado": "leitores de fantasia que apreciam narrativas complexas e épicas",
+      "descricaoCurta": "Um grupo formado por diferentes povos embarca em uma missão perigosa para destruir um poderoso anel e impedir que o mal domine a Terra-média."
+    }
+  },
+  {
+    "id": "3",
+    "titulo": "Orgulho e Preconceito",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["romance", "sociedade", "classe social", "família", "relacionamentos"],
+      "palavrasChave": ["Jane Austen", "romance clássico", "Elizabeth Bennet", "Sr. Darcy", "orgulho", "preconceito", "relacionamentos complexos"],
+      "publicoIndicado": "adultos e jovens adultos",
+      "descricaoCurta": "A história acompanha Elizabeth Bennet e seu relacionamento com o reservado Sr. Darcy, explorando o amor, o orgulho e as barreiras sociais."
+    }
+  },
+  {
+    "id": "20",
+    "titulo": "O Pequeno Príncipe",
+    "enriquecimento": {
+      "origemAutor": "França",
+      "temas": ["amizade", "vida", "amor", "humanidade", "reflexão"],
+      "palavrasChave": ["clássico", "reflexão", "amizade", "filosofia", "literatura infantil", "poesia", "viagem espacial"],
+      "publicoIndicado": "público geral",
+      "descricaoCurta": "Um pequeno príncipe viaja por diferentes planetas e conhece personagens que o levam a refletir sobre a vida, o amor, a amizade e a natureza humana."
+    }
+  },
+  {
+    "id": "12",
+    "titulo": "Educada",
+    "enriquecimento": {
+      "origemAutor": "Estados Unidos",
+      "temas": ["educação", "memórias", "família", "isolamento social", "autodescoberta"],
+      "palavrasChave": ["memórias", "autoeducação", "família disfuncional", "isolamento", "superação", "Tara Westover", "busca pelo conhecimento"],
+      "publicoIndicado": "adultos e jovens adultos interessados em histórias reais de superação e educação",
+      "descricaoCurta": "Uma jovem criada em uma família isolada da sociedade busca educação formal e transforma sua vida por meio do conhecimento."
+    }
+  },
+  {
+    "id": "17",
+    "titulo": "Harry Potter e a Pedra Filosofal",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["magia", "amizade", "coragem", "mistério", "formação pessoal"],
+      "palavrasChave": ["J.K. Rowling", "Hogwarts", "escola de magia", "amizade", "aventura", "feitiços", "garoto bruxo"],
+      "publicoIndicado": "adolescentes e adultos",
+      "descricaoCurta": "Um garoto órfão descobre que é bruxo e começa sua jornada na Escola de Magia e Bruxaria de Hogwarts, onde faz amigos e descobre segredos sobre seu passado."
+    }
+  },
+  {
+    "id": "10",
+    "titulo": "It: A Coisa",
+    "enriquecimento": {
+      "origemAutor": "Estados Unidos",
+      "temas": ["terror", "amizade", "infância", "sobrenatural", "monstros"],
+      "palavrasChave": ["palhaço assustador", "história de amizade", "terror psicológico", "criaturas sobrenaturais", "confronto final", "Stephen King", "Clube dos Perdedores", "horror clássico"],
+      "publicoIndicado": "adultos e jovens acima de 16 anos",
+      "descricaoCurta": "Um grupo de amigos enfrenta uma entidade sobrenatural que assume diferentes formas, incluindo a aparência de um palhaço, e confronta seus medos mais profundos."
+    }
+  },
+  {
+    "id": "15",
+    "titulo": "O Morro dos Ventos Uivantes",
+    "enriquecimento": {
+      "origemAutor": "Reino Unido",
+      "temas": ["paixão", "vingança", "drama familiar", "ambição", "relações complexas"],
+      "palavrasChave": ["romance gótico", "literatura clássica", "paixão intensa", "personagens complexos", "vingança", "drama familiar", "relações turbulentas"],
+      "publicoIndicado": "leitores que apreciam romances clássicos e histórias de drama intenso",
+      "descricaoCurta": "Uma história sombria de paixão, ressentimento e vingança se desenvolve entre famílias nas terras rurais da Inglaterra."
+    }
+  },
+  {
+    "id": "14",
+    "titulo": "A Metamorfose",
+    "enriquecimento": {
+      "origemAutor": "República Tcheca",
+      "temas": ["alienação", "existencialismo", "família", "identidade", "transformação"],
+      "palavrasChave": ["Franz Kafka", "metamorfose", "alienação", "existencialismo", "inseto", "família", "identidade"],
+      "publicoIndicado": "leitores adultos e jovens que apreciam literatura clássica e reflexões profundas sobre a condição humana",
+      "descricaoCurta": "Gregor Samsa acorda transformado em uma criatura monstruosa e passa a enfrentar a rejeição de sua família, explorando temas como identidade, isolamento e alienação."
+    }
+  }
+]

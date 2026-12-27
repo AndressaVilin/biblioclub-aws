@@ -1,11 +1,15 @@
 // js/page-index
 import { fetchProducts } from './modules/api.js';
+import { apiFetch } from './modules/api-client.js';
 import { addToCart, updateCartBadge } from './modules/cart.js';
 
 let todosProdutos = [];
 let categoriaAtual = 'todos';
 let termoBusca = '';
 let limiteProdutos = 8; 
+// Ids devolvidos pela busca semântica, do mais ao menos parecido
+let idsSemanticos = [];
+let esperaBusca;
 
 document.addEventListener('DOMContentLoaded', async () => {
   updateCartBadge();
@@ -128,11 +132,33 @@ function setupBusca() {
   const executarBusca = (e) => {
     termoBusca = e.target.value.toLowerCase().trim();
     limiteProdutos = 8;
+    idsSemanticos = [];
     renderizarProdutos();
+    agendarBuscaSemantica(termoBusca);
   };
 
   if (inputBusca) inputBusca.addEventListener('input', executarBusca);
   if (inputBuscaMobile) inputBuscaMobile.addEventListener('input', executarBusca);
+}
+
+// Espera o cliente parar de digitar antes de chamar o Bedrock
+function agendarBuscaSemantica(termo) {
+  clearTimeout(esperaBusca);
+  if (termo.length < 3) return;
+
+  esperaBusca = setTimeout(async () => {
+    try {
+      const resposta = await apiFetch(`/search?q=${encodeURIComponent(termo.slice(0, 200))}`);
+      if (!resposta.ok) throw new Error(`Erro HTTP: ${resposta.status}`);
+      const { resultados } = await resposta.json();
+      if (termo !== termoBusca) return; // resposta atrasada
+      idsSemanticos = resultados.map(r => String(r.id));
+      renderizarProdutos();
+    } catch (erro) {
+      // A busca por título e autor continua funcionando
+      console.error("Busca semântica indisponível:", erro);
+    }
+  }, 600);
 }
 
 function renderizarProdutos() {
@@ -149,10 +175,20 @@ function renderizarProdutos() {
     
     const titulo = (p.titulo || '').toLowerCase();
     const autor = (p.autor || '').toLowerCase();
-    const matchBusca = titulo.includes(termoBusca) || autor.includes(termoBusca);
+    const matchBusca = titulo.includes(termoBusca) || autor.includes(termoBusca)
+      || idsSemanticos.includes(String(p.id));
     
     return matchCat && matchBusca;
   });
+
+  if (idsSemanticos.length) {
+    // Correspondência exata primeiro, depois a ordem de similaridade
+    const posicao = p => {
+      const literal = `${p.titulo} ${p.autor}`.toLowerCase().includes(termoBusca);
+      return literal ? -1 : idsSemanticos.indexOf(String(p.id));
+    };
+    produtosFiltrados.sort((a, b) => posicao(a) - posicao(b));
+  }
 
   if (contador) {
     contador.textContent = `Mostrando ${Math.min(limiteProdutos, produtosFiltrados.length)} de ${produtosFiltrados.length} títulos`;

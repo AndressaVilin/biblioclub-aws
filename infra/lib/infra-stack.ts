@@ -11,6 +11,8 @@ import * as apigateway from "aws-cdk-lib/aws-apigateway";
 import * as sqs from "aws-cdk-lib/aws-sqs";
 import * as lambdaEventSources from "aws-cdk-lib/aws-lambda-event-sources";
 import * as path from "node:path";
+import * as fs from "node:fs";
+import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambdaDestinations from "aws-cdk-lib/aws-lambda-destinations";
 import * as cognito from "aws-cdk-lib/aws-cognito";
 import * as sns from "aws-cdk-lib/aws-sns";
@@ -382,10 +384,84 @@ export class InfraStack extends cdk.Stack {
       "dynamodb:UpdateItem"
     );
 
+    // ==========================================
+    // IA: busca semântica e chat com RAG (Amazon Bedrock)
+    // ==========================================
+    const embedModelId = "amazon.titan-embed-text-v2:0";
+    const chatModel = "amazon.nova-2-lite-v1:0";
+    const chatProfileId = `us.${chatModel}`;
+
+    // Um vetor por livro; é recriado pela Lambda se for apagado
+    const embeddingsTable = new dynamodb.Table(this, "BiblioclubEmbeddingsTable", {
+      tableName: "BiblioclubEmbeddings",
+      partitionKey: { name: "id", type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    });
+
+    const modeloArn = (regiao: string, modelo: string) =>
+      `arn:${this.partition}:bedrock:${regiao}::foundation-model/${modelo}`;
+
+    const criarFuncaoIa = (id: string, nome: string, handler: string) => {
+      const funcao = new lambda.Function(this, id, {
+        functionName: nome,
+        runtime: lambda.Runtime.NODEJS_22_X,
+        handler,
+        code: lambda.Code.fromAsset(
+          path.join(__dirname, "../../backend/functions/ai")
+        ),
+        environment: {
+          ...corsEnv,
+          PRODUCTS_TABLE: productsTable.tableName,
+          EMBEDDINGS_TABLE: embeddingsTable.tableName,
+          EMBED_MODEL_ID: embedModelId,
+          CHAT_MODEL_ID: chatProfileId,
+        },
+        // O API Gateway espera no máximo 29 segundos
+        timeout: cdk.Duration.seconds(29),
+        memorySize: 512,
+      });
+
+      productsTable.grant(funcao, "dynamodb:Scan");
+      embeddingsTable.grant(funcao, "dynamodb:Scan", "dynamodb:PutItem");
+      funcao.addToRolePolicy(
+        new iam.PolicyStatement({
+          actions: ["bedrock:InvokeModel"],
+          resources: [modeloArn(this.region, embedModelId)],
+        })
+      );
+      return funcao;
+    };
+
+    const searchFunction = criarFuncaoIa("SearchFunction", "BiblioclubSearch", "index.searchHandler");
+    const chatFunction = criarFuncaoIa("ChatFunction", "BiblioclubChat", "index.chatHandler");
+
+    // O perfil "us." distribui as chamadas entre três regiões dos EUA
+    chatFunction.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["bedrock:InvokeModel"],
+        resources: [
+          this.formatArn({
+            service: "bedrock",
+            resource: "inference-profile",
+            resourceName: chatProfileId,
+          }),
+          ...["us-east-1", "us-east-2", "us-west-2"].map((r) => modeloArn(r, chatModel)),
+        ],
+      })
+    );
+
     // API Gateway
     const productsApi = new apigateway.RestApi(this, "BiblioclubProductsApi", {
       restApiName: "Biblioclub API",
       description: "API para catálogo e pedidos do Biblioclub",
+      // Limite de chamadas nas rotas que geram custo no Bedrock
+      deployOptions: {
+        methodOptions: {
+          "/search/GET": { throttlingRateLimit: 5, throttlingBurstLimit: 10 },
+          "/chat/POST": { throttlingRateLimit: 2, throttlingBurstLimit: 5 },
+        },
+      },
       defaultCorsPreflightOptions: {
         allowOrigins: allowedOrigins,
         allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
@@ -433,6 +509,14 @@ export class InfraStack extends cdk.Stack {
     const productsResource = productsApi.root.addResource("products");
 
     productsResource.addMethod("GET", productsIntegration);
+
+    // GET /search (público) e POST /chat (exige login)
+    productsApi.root
+      .addResource("search")
+      .addMethod("GET", new apigateway.LambdaIntegration(searchFunction));
+    productsApi.root
+      .addResource("chat")
+      .addMethod("POST", new apigateway.LambdaIntegration(chatFunction), protegido);
 
     // Recurso /orders
     const ordersResource = productsApi.root.addResource("orders");
@@ -527,8 +611,23 @@ export class InfraStack extends cdk.Stack {
         }),
       ],
       destinationBucket: siteBucket,
+      // .well-known é publicado abaixo, com o tipo JSON
+      exclude: [".well-known/*"],
       ...(semInvalidacao ? {} : { distribution, distributionPaths: ["/*"] }),
     });
+
+    // Gerado por scripts/gerar-geo.mjs
+    const wellKnown = path.join(__dirname, "../../src/.well-known");
+    if (fs.existsSync(wellKnown)) {
+      new s3deploy.BucketDeployment(this, "DeployWellKnown", {
+        sources: [s3deploy.Source.asset(wellKnown)],
+        destinationBucket: siteBucket,
+        destinationKeyPrefix: ".well-known",
+        contentType: "application/json",
+        prune: false,
+        ...(semInvalidacao ? {} : { distribution, distributionPaths: ["/.well-known/*"] }),
+      });
+    }
 
     // ==========================================
     // Monitoramento: alarmes e orçamento
@@ -621,6 +720,8 @@ export class InfraStack extends cdk.Stack {
       UpdateOrderStatus: updateOrderStatusFunction,
       PublishOrder: publishOrderFunction,
       ProcessOrder: processOrderFunction,
+      Search: searchFunction,
+      Chat: chatFunction,
     };
 
     for (const [nome, funcao] of Object.entries(funcoesMonitoradas)) {
