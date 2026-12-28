@@ -573,46 +573,6 @@ Há também um AWS Budget mensal (`BiblioclubMensal`) que avisa por e-mail quand
 
 Para controlar o custo da IA, as rotas `/search` e `/chat` têm limite de chamadas, o chat limita o tamanho das mensagens e do histórico, e os vetores da busca ficam guardados (só o que mudou é recalculado).
 
-## 13. Segurança e limitações
+## 13. Autora
 
-**Segurança implementada**
-
-- A API exige login (Cognito) em todas as rotas, exceto `GET /products` e `GET /search`. Cada cliente só vê os próprios pedidos, e as rotas de administração exigem o grupo `admin`, conferido na própria Lambda.
-- Preço, frete e total do pedido são calculados no servidor, a partir do banco. O cliente não consegue alterá-los.
-- O CORS aceita só o endereço do site no CloudFront (mais `devOrigin`, se informado). As Lambdas conferem a origem e nunca devolvem `*`, e as respostas de erro do próprio API Gateway também levam os cabeçalhos de CORS.
-- Nenhuma URL ou segredo fica escrito no código do site: o `config.json` é gerado no deploy.
-- Bucket S3 privado (acesso só pelo CloudFront, com HTTPS obrigatório), tabelas criptografadas e permissões das Lambdas restritas às tabelas, filas e modelos que cada uma usa.
-- Chat com limite de chamadas, de tamanho de mensagem, resposta como texto puro e catálogo tratado como dado.
-
-**Limitações**
-
-- O login envia e-mail e senha ao Cognito por HTTPS (`USER_PASSWORD_AUTH`). Uma alternativa mais robusta é o fluxo SRP, que não envia a senha. Os tokens ficam no `localStorage` do navegador, então a proteção contra XSS depende de o conteúdo da página ser confiável.
-- O e-mail de verificação e de recuperação de senha usa o remetente padrão do Cognito, que tem limite diário baixo.
-- A página `admin-pedidos.html` é um arquivo estático e pode ser aberta por quem souber a URL. O que ela mostra e faz depende de chamadas à API, que são bloqueadas no servidor para quem não é administrador.
-- O fluxo de pagamento é demonstrativo, sem provedor de pagamentos real.
-- As DLQs guardam as mensagens, mas não reprocessam automaticamente.
-- O processamento pelo SQS se limita a inicializar o status de preparação do pedido. As etapas seguintes são manuais.
-- O enriquecimento é um passo manual (`gerar` e `publicar`): livro novo só ganha ficha quando o script é executado de novo.
-- A busca semântica compara todos os vetores dentro da Lambda, o que é adequado para um catálogo pequeno.
-- O assistente só conhece o catálogo e a regra de frete.
-- O projeto tem finalidade educacional e demonstrativa. Não deve ser considerado pronto para uma operação comercial real sem melhorias adicionais de segurança e confiabilidade.
-
-## 14. Problemas comuns
-
-| Sintoma | Causa e solução |
-|---|---|
-| `npm test` em `backend` mostra `no test specified`, ou o script não encontra `@aws-sdk/...` | O `package.json` de `backend` não é o do projeto (por exemplo, sobrescrito por `npm init`). Restaure-o com `git checkout -- package.json package-lock.json` e rode `npm ci`. |
-| Muitos testes do backend falham, com `getaddrinfo ENOTFOUND sqs.local` | Há mais de uma cópia do SDK instalada (uma `node_modules` dentro de `backend/functions/...`). O teste simula uma cópia e a Lambda usa outra. Apague as `node_modules` e os `package.json`/`package-lock.json` de dentro de `backend/functions`, apague `backend/node_modules` e rode `npm ci`. |
-| `npm ci` reclama que o lock não bate com o `package.json` | Os arquivos foram alterados. Restaure-os com `git checkout` e rode `npm ci` de novo. Evite `npm install`, que reescreve o lock. |
-| Erro `AlreadyExists` para um *log group* no deploy | Sobrou um log group de uma função removida. Apague-o com `aws logs delete-log-group --log-group-name /aws/lambda/<nome>` e repita o deploy. |
-| Stack em `UPDATE_ROLLBACK_FAILED` | Rode `aws cloudformation continue-update-rollback --stack-name <nome>` e depois repita o deploy. |
-| `AccessDenied` em `cloudfront:CreateInvalidation` | A conta não tem a permissão. Faça o deploy com `-c skipInvalidation=true` ou peça a permissão. |
-| `EPERM` ao renomear arquivos em `cdk.out` no Windows | Feche editores e antivírus que estejam usando a pasta, ou use `cdk deploy --output C:\cdk-out\biblioclub`. Evite deixar o projeto em pasta sincronizada (OneDrive). |
-| O site mostra arquivos antigos depois do deploy | Cache do CloudFront. Use Ctrl+F5 ou invalide o cache (seção 11). |
-| A busca não acha um livro novo ou recém-enriquecido | A primeira busca reindexa os livros alterados e pode demorar. Repita a busca. |
-| Erro de CORS no navegador | A origem do site precisa ser a configurada no deploy. Para `localhost`, use `-c devOrigin=http://localhost:8080`. |
-| Nenhum e-mail de alarme chega | Falta o `-c alertEmail=...` no deploy ou a confirmação do e-mail do SNS. |
-
-## 15. Autora
-
-Desenvolvido por Andressa Evilin como parte de um desafio prático de desenvolvimento de uma aplicação de comércio eletrônico utilizando arquitetura Serverless na AWS.
+Desenvolvido por [AndressaVilin](https://https://github.com/AndressaVilin) como parte de um desafio prático de desenvolvimento de uma aplicação de comércio eletrônico utilizando arquitetura Serverless na AWS.
