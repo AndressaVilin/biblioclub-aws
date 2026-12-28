@@ -575,4 +575,4 @@ Para controlar o custo da IA, as rotas `/search` e `/chat` têm limite de chamad
 
 ## 13. Autora
 
-Desenvolvido por [AndressaVilin](https://https://github.com/AndressaVilin) como parte de um desafio prático de desenvolvimento de uma aplicação de comércio eletrônico utilizando arquitetura Serverless na AWS.
+Desenvolvido por [AndressaVilin](https://github.com/AndressaVilin) como parte de um desafio prático de desenvolvimento de uma aplicação de comércio eletrônico utilizando arquitetura Serverless na AWS.
