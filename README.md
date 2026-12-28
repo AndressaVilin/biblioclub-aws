@@ -87,7 +87,7 @@ A aplicação é Serverless: serviços gerenciados hospedam o frontend, expõem 
 
 ### Diagrama da arquitetura
 
-![Arquitetura AWS do BiblioClub](docs/arquitetura-biblioclub.png)
+![Arquitetura AWS do BiblioClub](docs/arquitetura-biblio.png)
 
 *Setas azuis: comunicação síncrona. Setas laranja: comunicação assíncrona. Setas vermelhas tracejadas: falhas encaminhadas às DLQs. O diagrama mostra as tabelas, as 11 Lambdas, o Cognito, o Bedrock, o script de enriquecimento, o fluxo de pedidos com SQS e as DLQs, e o monitoramento (CloudWatch, SNS e Budgets).*
 
