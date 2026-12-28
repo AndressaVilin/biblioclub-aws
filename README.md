@@ -36,7 +36,7 @@ O projeto combina:
 - **Repositório GitHub:** https://github.com/AndressaVilin/biblioclub-aws
 - **Loja publicada:** https://d3p8f1ga981xrd.cloudfront.net
 - **Página administrativa:** https://d3p8f1ga981xrd.cloudfront.net/admin-pedidos.html (exige login com conta do grupo `admin`)
-- **Relatório do Workshop de GEO:** [Relatório GEO](docs/relatorio-geo.png)
+- **Relatório do Workshop de GEO:** [Relatório GEO](docs/relatorio-geo.xlsx)
 
 ## 2. Tecnologias utilizadas
 
