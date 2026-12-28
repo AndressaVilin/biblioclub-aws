@@ -2,8 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const raiz = new URL("../../src", import.meta.url).pathname;
+// fileURLToPath em vez de .pathname: no Windows, .pathname devolve "/C:/..." e o
+// readdirSync falha com ENOENT.
+const raiz = fileURLToPath(new URL("../../src", import.meta.url));
 
 function arquivos(pasta) {
   return readdirSync(pasta).flatMap((nome) => {

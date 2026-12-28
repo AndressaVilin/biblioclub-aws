@@ -7,7 +7,7 @@ process.env.EMBEDDINGS_TABLE = "Embeddings";
 process.env.EMBED_MODEL_ID = "embed";
 process.env.CHAT_MODEL_ID = "chat";
 
-const { searchHandler, chatHandler } = await import("../functions/ai/index.mjs");
+const { searchHandler, chatHandler, origemDoAutor } = await import("../functions/ai/index.mjs");
 
 const produtos = [
   { id: "1", titulo: "Dom Casmurro", autor: "Machado de Assis", sinopse: "ciúme", preco: 30, estoque: 2 },
@@ -48,6 +48,21 @@ describe("Busca semântica", () => {
     assert.deepEqual(corpo(r).resultados.map((x) => x.id), ["1"]);
   });
 
+  test("palavra solta que está na origem do autor acha o livro (\"brasileiro\")", async () => {
+    const r = await searchHandler(buscaEvento("brasileiro"));
+    assert.deepEqual(corpo(r).resultados.map((x) => x.id), ["1"]);
+  });
+
+  test("quando a palavra bate com um livro, os que não batem saem (\"russos\" no plural)", async () => {
+    produtos.push({ id: "3", titulo: "Crime e Castigo", autor: "Fiódor Dostoiévski", sinopse: "culpa", preco: 40, estoque: 3 });
+    try {
+      const r = await searchHandler(buscaEvento("russos"));
+      assert.deepEqual(corpo(r).resultados.map((x) => x.id), ["3"]);
+    } finally {
+      produtos.pop();
+    }
+  });
+
   test("indexa cada livro uma vez só", async () => {
     await searchHandler(buscaEvento("ciúme"));
     await searchHandler(buscaEvento("vampiro"));
@@ -82,5 +97,17 @@ describe("Chat com RAG", () => {
     assert.equal((await chatHandler(chatEvento([{ role: "user", text: "oi" }], null))).statusCode, 401);
     assert.equal((await chatHandler(chatEvento([{ role: "assistant", text: "oi" }]))).statusCode, 400);
     assert.equal((await chatHandler(chatEvento([{ role: "user", text: "a".repeat(501) }]))).statusCode, 400);
+  });
+});
+
+describe("Origem do autor", () => {
+  test("a lista conferida por uma pessoa vence o texto gerado pela IA", () => {
+    const p = { autor: "George Orwell", enriquecimento: { origemAutor: "Reino Unido" } };
+    assert.match(origemDoAutor(p), /inglês/);
+  });
+
+  test("autor fora da lista usa o que a IA gerou; sem nada, \"não informada\"", () => {
+    assert.equal(origemDoAutor({ autor: "Fulano", enriquecimento: { origemAutor: "Portugal (português)" } }), "Portugal (português)");
+    assert.equal(origemDoAutor({ autor: "Fulano" }), "não informada");
   });
 });

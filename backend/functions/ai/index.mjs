@@ -20,6 +20,8 @@ const EMBEDDINGS_TABLE = process.env.EMBEDDINGS_TABLE;
 const EMBED_MODEL_ID = process.env.EMBED_MODEL_ID;
 const CHAT_MODEL_ID = process.env.CHAT_MODEL_ID;
 const SCORE_MINIMO = Number(process.env.SCORE_MINIMO ?? 0.1);
+// Acima disso, o significado sozinho já basta, mesmo sem palavra em comum
+const SCORE_FORTE = Number(process.env.SCORE_FORTE ?? 0.5);
 const ORIGENS = (process.env.ALLOWED_ORIGINS || "").split(",").filter(Boolean);
 
 export const PROMPT_SISTEMA = `Você é o Bibli, atendente virtual da livraria online BiblioClub.
@@ -81,6 +83,10 @@ const ORIGEM_AUTOR = {
   "Franz Kafka": "Nascido em Praga, atual República Tcheca; escrevia em alemão",
 };
 
+
+export const origemDoAutor = (p) =>
+  ORIGEM_AUTOR[p.autor] || p.enriquecimento?.origemAutor || "não informada";
+
 async function varrer(TableName) {
   const itens = [];
   let ExclusiveStartKey;
@@ -96,7 +102,7 @@ const textoDoProduto = (p) =>
   [
     `Título: ${p.titulo}`,
     `Autor: ${p.autor}`,
-    `Origem do autor: ${p.enriquecimento?.origemAutor || ORIGEM_AUTOR[p.autor] || "não informada"}`,
+    `Origem do autor: ${origemDoAutor(p)}`,
     `Temas: ${(p.enriquecimento?.temas || []).join(", ")}`,
     `Palavras-chave: ${(p.enriquecimento?.palavrasChave || []).join(", ")}`,
     `Público indicado: ${p.enriquecimento?.publicoIndicado || ""}`,
@@ -145,22 +151,51 @@ async function carregarIndice() {
 // Os vetores são normalizados: o produto escalar é a similaridade do cosseno
 const similaridade = (a, b) => a.reduce((soma, v, i) => soma + v * b[i], 0);
 
+const semAcento = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const raizes = (s) =>
+  semAcento(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 4).map((w) => w.slice(0, 5));
+
+export function bonusLexical(consulta, p) {
+  const palavras = [...new Set(raizes(consulta))];
+  if (!palavras.length) return 0;
+  const campos = new Set(
+    raizes(
+      [
+        origemDoAutor(p),
+        ...(p.enriquecimento?.temas || []),
+        ...(p.enriquecimento?.palavrasChave || []),
+        p.categoriaNome || p.categoria || "",
+      ].join(" ")
+    )
+  );
+  return (0.25 * palavras.filter((w) => campos.has(w)).length) / palavras.length;
+}
+
 export async function buscar(consulta, { limite = 6, precoMaximo } = {}) {
   const [vetor, indice] = await Promise.all([gerarVetor(consulta), carregarIndice()]);
 
-  return indice
+  const pontuados = indice
     .filter(({ produto }) => !precoMaximo || Number(produto.preco) <= precoMaximo)
-    .map((item) => ({ produto: item.produto, score: similaridade(vetor, item.vetor) }))
-    .filter((r) => r.score >= SCORE_MINIMO)
+    .map((item) => {
+      const bonus = bonusLexical(consulta, item.produto);
+      return { produto: item.produto, bonus, score: similaridade(vetor, item.vetor) + bonus };
+    })
+    .filter((r) => r.score >= SCORE_MINIMO);
+
+  
+  const haBatida = pontuados.some((r) => r.bonus > 0);
+  return pontuados
+    .filter((r) => !haBatida || r.bonus > 0 || r.score >= SCORE_FORTE)
     .sort((a, b) => b.score - a.score)
-    .slice(0, limite);
+    .slice(0, limite)
+    .map(({ produto, score }) => ({ produto, score }));
 }
 
 const resumo = (p) => ({
   id: p.id,
   titulo: p.titulo,
   autor: p.autor,
-  origemAutor: p.enriquecimento?.origemAutor || ORIGEM_AUTOR[p.autor] || "não informada",
+  origemAutor: origemDoAutor(p),
   temas: p.enriquecimento?.temas,
   publicoIndicado: p.enriquecimento?.publicoIndicado,
   categoria: p.categoriaNome || p.categoria,

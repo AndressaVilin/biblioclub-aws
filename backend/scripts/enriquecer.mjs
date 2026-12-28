@@ -22,14 +22,20 @@ const ARQUIVO = new URL("../enriquecimento.json", import.meta.url);
 
 export const PROMPT = `Você enriquece o catálogo de uma livraria. Receberá a ficha de um livro.
 Responda somente com um objeto JSON, sem texto antes ou depois, neste formato:
-{"origemAutor": "país", "temas": ["..."], "palavrasChave": ["..."], "publicoIndicado": "...", "descricaoCurta": "..."}
+{"origemAutor": "país (gentílicos)", "temas": ["..."], "palavrasChave": ["..."], "publicoIndicado": "...", "descricaoCurta": "..."}
 
 Regras:
 - Escreva em português do Brasil.
-- temas: de 3 a 5. palavrasChave: de 5 a 8, como um cliente digitaria na busca.
+- origemAutor: país de origem do autor, seguido dos gentílicos entre parênteses. Exemplo: "Reino Unido (britânico, inglês)".
+- temas: de 3 a 5 assuntos centrais DESTA obra, específicos e presentes na sinopse ou na obra. Não use termos genéricos como "sociedade", "vida", "cultura", "humanidade" ou "reflexão" sozinhos.
+- palavrasChave: de 5 a 8, como um cliente digitaria na busca (nomes de personagens, lugares, subgênero, tema). Não repita os temas.
+- Cada tema e palavra-chave precisa ter relação direta com este livro. Se não tiver certeza, deixe de fora. Nunca invente.
 - descricaoCurta: uma frase de até 160 caracteres, sem adjetivos vazios e sem revelar o final.
 - Use a ficha e apenas fatos amplamente conhecidos sobre a obra. Na dúvida, use "" ou [].
-- Não informe preço, estoque, editora, ano, páginas ou ISBN.`;
+- Não informe preço, estoque, editora, ano, páginas ou ISBN.
+
+Exemplo de ficha: {"titulo": "O Alienista", "autor": "Machado de Assis", "categoria": "Romance", "sinopse": "Um médico funda um hospício e passa a internar a cidade inteira."}
+Exemplo de resposta: {"origemAutor": "Brasil (brasileiro)", "temas": ["loucura", "ciência e poder", "sátira social"], "palavrasChave": ["Itaguaí", "Simão Bacamarte", "hospício", "clássico brasileiro", "realismo"], "publicoIndicado": "leitores de clássicos e estudantes de literatura", "descricaoCurta": "Um médico transforma Itaguaí em hospício e acaba questionando quem é são."}`;
 
 // Aceita só os campos esperados, nos tipos esperados
 export function validar(dados) {
@@ -43,6 +49,36 @@ export function validar(dados) {
     publicoIndicado: texto(dados?.publicoIndicado),
     descricaoCurta: texto(dados?.descricaoCurta),
   };
+}
+
+// Termos que não ajudam a busca: sozinhos servem para qualquer livro.
+const GENERICOS = new Set([
+  "sociedade", "cultura", "civilização", "vida", "humanidade", "reflexão",
+  "clássico", "ficção", "romance", "futuro", "livros", "história", "relacionamentos",
+]);
+
+const semAcento = (s) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// Aponta itens que merecem conferência humana. Não bloqueia nada: o resultado vai
+// para o campo "revisar" do JSON e é ignorado na hora de publicar.
+//  - termo genérico sozinho ("sociedade", "cultura"...)
+//  - tema sem nenhuma palavra em comum com título, autor, categoria ou sinopse
+//    (compara o começo das palavras, então "física" casa com "físicos")
+export function avisos(ficha, p) {
+  const base = semAcento([p.titulo, p.autor, p.categoriaNome || p.categoria, p.sinopse].join(" "));
+  const raizes = new Set(base.split(/[^a-z0-9]+/).filter((w) => w.length >= 4).map((w) => w.slice(0, 5)));
+  const saida = [];
+  for (const t of ficha.temas) {
+    if (GENERICOS.has(semAcento(t))) saida.push(`tema genérico: "${t}"`);
+    else if (!semAcento(t).split(/[^a-z0-9]+/).some((w) => w.length >= 4 && raizes.has(w.slice(0, 5))))
+      saida.push(`tema sem relação com a sinopse: "${t}"`);
+  }
+  for (const k of ficha.palavrasChave) {
+    if (GENERICOS.has(semAcento(k))) saida.push(`palavra-chave genérica: "${k}"`);
+  }
+  if (!/\(.+\)/.test(ficha.origemAutor)) saida.push("origemAutor sem gentílico, ex.: \"Reino Unido (britânico, inglês)\"");
+  return saida;
 }
 
 export async function gerarFicha(bedrock, p) {
@@ -65,7 +101,7 @@ export async function gerarFicha(bedrock, p) {
           ],
         },
       ],
-      inferenceConfig: { maxTokens: 600, temperature: 0.2 },
+      inferenceConfig: { maxTokens: 600, temperature: 0 },
     })
   );
   const saida = r.output.message.content.map((c) => c.text || "").join("");
@@ -89,8 +125,10 @@ async function principal(acao) {
     const fichas = [];
     for (const p of produtos) {
       try {
-        fichas.push({ id: p.id, titulo: p.titulo, enriquecimento: await gerarFicha(bedrock, p) });
-        console.log(`ok: ${p.titulo}`);
+        const enriquecimento = await gerarFicha(bedrock, p);
+        const revisar = avisos(enriquecimento, p);
+        fichas.push({ id: p.id, titulo: p.titulo, enriquecimento, ...(revisar.length ? { revisar } : {}) });
+        console.log(`ok: ${p.titulo}${revisar.length ? `  (conferir: ${revisar.length})` : ""}`);
       } catch (erro) {
         console.error(`FALHOU: ${p.titulo}: ${erro.message}`);
       }
@@ -98,6 +136,7 @@ async function principal(acao) {
     // "wx": não sobrescreve um arquivo que você já revisou
     await writeFile(ARQUIVO, JSON.stringify(fichas, null, 2), { flag: "wx" });
     console.log(`\n${fichas.length} fichas em backend/enriquecimento.json. Revise antes de publicar.`);
+    console.log("Itens com o campo \"revisar\" têm algo suspeito: corrija e apague o campo.");
   } else if (acao === "publicar") {
     const fichas = JSON.parse(await readFile(ARQUIVO, "utf-8"));
     for (const f of fichas) {

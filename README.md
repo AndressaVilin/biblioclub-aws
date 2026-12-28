@@ -238,7 +238,7 @@ As DLQs guardam as mensagens (e, no caso do publicador, informações sobre os e
 ```bash
 cd backend
 node scripts/enriquecer.mjs gerar      # cria enriquecimento.json
-# conferir e corrigir o arquivo
+# conferir e corrigir o arquivo (itens com "revisar" têm algo suspeito; apague o campo depois)
 node scripts/enriquecer.mjs publicar   # grava no campo "enriquecimento" do DynamoDB
 ```
 
@@ -249,14 +249,20 @@ Os dados aprovados são usados pela busca semântica, pelo chat, pela página do
 ```text
 Você enriquece o catálogo de uma livraria. Receberá a ficha de um livro.
 Responda somente com um objeto JSON, sem texto antes ou depois, neste formato:
-{"origemAutor": "país", "temas": ["..."], "palavrasChave": ["..."], "publicoIndicado": "...", "descricaoCurta": "..."}
+{"origemAutor": "país (gentílicos)", "temas": ["..."], "palavrasChave": ["..."], "publicoIndicado": "...", "descricaoCurta": "..."}
 
 Regras:
 - Escreva em português do Brasil.
-- temas: de 3 a 5. palavrasChave: de 5 a 8, como um cliente digitaria na busca.
+- origemAutor: país de origem do autor, seguido dos gentílicos entre parênteses. Exemplo: "Reino Unido (britânico, inglês)".
+- temas: de 3 a 5 assuntos centrais DESTA obra, específicos e presentes na sinopse ou na obra. Não use termos genéricos como "sociedade", "vida", "cultura", "humanidade" ou "reflexão" sozinhos.
+- palavrasChave: de 5 a 8, como um cliente digitaria na busca (nomes de personagens, lugares, subgênero, tema). Não repita os temas.
+- Cada tema e palavra-chave precisa ter relação direta com este livro. Se não tiver certeza, deixe de fora. Nunca invente.
 - descricaoCurta: uma frase de até 160 caracteres, sem adjetivos vazios e sem revelar o final.
 - Use a ficha e apenas fatos amplamente conhecidos sobre a obra. Na dúvida, use "" ou [].
 - Não informe preço, estoque, editora, ano, páginas ou ISBN.
+
+Exemplo de ficha: {"titulo": "O Alienista", "autor": "Machado de Assis", "categoria": "Romance", "sinopse": "Um médico funda um hospício e passa a internar a cidade inteira."}
+Exemplo de resposta: {"origemAutor": "Brasil (brasileiro)", "temas": ["loucura", "ciência e poder", "sátira social"], "palavrasChave": ["Itaguaí", "Simão Bacamarte", "hospício", "clássico brasileiro", "realismo"], "publicoIndicado": "leitores de clássicos e estudantes de literatura", "descricaoCurta": "Um médico transforma Itaguaí em hospício e acaba questionando quem é são."}
 ```
 
 ### Busca semântica
@@ -315,7 +321,7 @@ Faça o deploy em `us-east-1`. O Bedrock cobra por uso.
 **Feito (código):** páginas GEO e script, busca semântica, chat, infraestrutura no CDK, testes das Lambdas e enriquecimento do catálogo.
 
 **Falta (depende da conta AWS):**
-- [ ] Atualizar o `package-lock.json` do backend (`npm install`) e fazer commit
+- [x] `package-lock.json` do backend e da infra já estão consistentes: use `npm ci` (não `npm install`) para instalar
 - [ ] Rodar os testes do CDK
 - [ ] Gerar o GEO e fazer o deploy
 - [ ] Testar busca e chat no site
